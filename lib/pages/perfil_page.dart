@@ -16,6 +16,8 @@ class PerfilPage extends StatefulWidget {
 
 class _PerfilPageState extends State<PerfilPage> {
   ShooterProfile? _profile;
+  List<Weapon> _weapons = [];
+  List<HabitualityRecord> _habitualities = [];
   bool _loading = true;
 
   @override
@@ -26,22 +28,47 @@ class _PerfilPageState extends State<PerfilPage> {
 
   Future<void> _load() async {
     setState(() => _loading = true);
-    final p = await DatabaseHelper.instance.getProfile();
+    final db = DatabaseHelper.instance;
+    final p = await db.getProfile();
+    final w = await db.getWeapons();
+    final h = await db.getHabitualities();
     if (!mounted) return;
     setState(() {
       _profile = p;
+      _weapons = w;
+      _habitualities = h;
       _loading = false;
     });
   }
 
   @override
   Widget build(BuildContext context) {
+    final totalShots = _habitualities.fold<int>(0, (s, r) => s + r.ammoCount);
+    final uniqueClubs = _habitualities.map((r) => r.clubName).toSet().length;
+
+    final pistolCount = _habitualities
+        .where((r) => r.weaponName.toLowerCase().contains('pistola'))
+        .length;
+    final shotgunCount = _habitualities
+        .where((r) => r.weaponName.toLowerCase().contains('espingarda'))
+        .length;
+    final carbineCount = _habitualities
+        .where((r) => r.weaponName.toLowerCase().contains('carabina'))
+        .length;
+
     return Scaffold(
       appBar: AppBar(
         title: const Text(
           'Perfil do Atirador',
           style: TextStyle(fontWeight: FontWeight.w700),
         ),
+        actions: [
+          IconButton(
+            tooltip: 'Atualizar',
+            icon: const Icon(Icons.refresh_rounded),
+            onPressed: _load,
+          ),
+        ],
       ),
       body: _loading
           ? const Center(child: CircularProgressIndicator())
@@ -71,6 +98,91 @@ class _PerfilPageState extends State<PerfilPage> {
                   ),
                 ),
                 const SizedBox(height: 16),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    const Text(
+                      'Estatísticas — 12 meses',
+                      style: TextStyle(
+                        fontWeight: FontWeight.w700,
+                        fontSize: 16,
+                      ),
+                    ),
+                    TextButton(
+                      onPressed: () => Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (_) => const EstatisticasPage(),
+                        ),
+                      ),
+                      child: const Text('Ver mais >'),
+                    ),
+                  ],
+                ),
+                Card(
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                        vertical: 14, horizontal: 10),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceAround,
+                      children: [
+                        _MiniStat(
+                            label: 'Práticas', value: '${_habitualities.length}'),
+                        _MiniStat(label: 'Disparos', value: '$totalShots'),
+                        _MiniStat(
+                            label: 'Armas', value: '${_weapons.length}'),
+                        _MiniStat(label: 'Clubes', value: '$uniqueClubs'),
+                      ],
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 16),
+                const Text(
+                  'Conquistas',
+                  style: TextStyle(fontWeight: FontWeight.w700, fontSize: 16),
+                ),
+                const SizedBox(height: 8),
+                GridView.count(
+                  crossAxisCount: 2,
+                  shrinkWrap: true,
+                  physics: const NeverScrollableScrollPhysics(),
+                  mainAxisSpacing: 8,
+                  crossAxisSpacing: 8,
+                  childAspectRatio: 2.1,
+                  children: [
+                    _AchievementTile(
+                      title: 'Sou CAC',
+                      unlocked: _profile != null,
+                      progress: _profile != null ? 1.0 : 0.0,
+                      icon: Icons.verified_user_rounded,
+                    ),
+                    _AchievementTile(
+                      title: 'Arma no Cofre',
+                      unlocked: _weapons.isNotEmpty,
+                      progress: _weapons.isNotEmpty ? 1.0 : 0.0,
+                      icon: Icons.lock_rounded,
+                    ),
+                    _AchievementTile(
+                      title: 'Pistoleiro I',
+                      unlocked: pistolCount >= 5,
+                      progress: (pistolCount / 5).clamp(0.0, 1.0),
+                      icon: Icons.shield_rounded,
+                    ),
+                    _AchievementTile(
+                      title: 'Espingardeiro I',
+                      unlocked: shotgunCount >= 5,
+                      progress: (shotgunCount / 5).clamp(0.0, 1.0),
+                      icon: Icons.track_changes_rounded,
+                    ),
+                    _AchievementTile(
+                      title: 'Carabineiro I',
+                      unlocked: carbineCount >= 5,
+                      progress: (carbineCount / 5).clamp(0.0, 1.0),
+                      icon: Icons.gps_fixed_rounded,
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 16),
                 Card(
                   child: Column(
                     children: [
@@ -82,18 +194,6 @@ class _PerfilPageState extends State<PerfilPage> {
                           context,
                           MaterialPageRoute(
                             builder: (_) => const ClubesPage(),
-                          ),
-                        ),
-                      ),
-                      const Divider(height: 1),
-                      ListTile(
-                        leading: const Icon(Icons.bar_chart_rounded),
-                        title: const Text('Estatísticas'),
-                        trailing: const Icon(Icons.chevron_right_rounded),
-                        onTap: () => Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (_) => const EstatisticasPage(),
                           ),
                         ),
                       ),
@@ -114,6 +214,78 @@ class _PerfilPageState extends State<PerfilPage> {
                 ),
               ],
             ),
+    );
+  }
+}
+
+class _MiniStat extends StatelessWidget {
+  final String label;
+  final String value;
+
+  const _MiniStat({required this.label, required this.value});
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      children: [
+        Text(
+          value,
+          style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 18),
+        ),
+        Text(label, style: const TextStyle(fontSize: 12)),
+      ],
+    );
+  }
+}
+
+class _AchievementTile extends StatelessWidget {
+  final String title;
+  final bool unlocked;
+  final double progress;
+  final IconData icon;
+
+  const _AchievementTile({
+    required this.title,
+    required this.unlocked,
+    required this.progress,
+    required this.icon,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final color = unlocked ? AppTheme.amberGold : Colors.grey;
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(10),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Row(
+              children: [
+                Icon(icon, size: 18, color: color),
+                const SizedBox(width: 6),
+                Expanded(
+                  child: Text(
+                    title,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      fontWeight: FontWeight.w700,
+                      fontSize: 13,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            LinearProgressIndicator(
+              value: progress,
+              color: AppTheme.amberGold,
+              backgroundColor: Colors.grey.withValues(alpha: 0.2),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }

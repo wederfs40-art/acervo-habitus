@@ -15,7 +15,9 @@ class TreinosPage extends StatefulWidget {
 
 class _TreinosPageState extends State<TreinosPage> {
   final _db = DatabaseHelper.instance;
+  final _searchCtrl = TextEditingController();
   List<HabitualityRecord> _records = [];
+  String _query = '';
   bool _loading = true;
 
   @override
@@ -201,10 +203,18 @@ class _TreinosPageState extends State<TreinosPage> {
       byCaliber[r.caliber] = (byCaliber[r.caliber] ?? 0) + r.ammoCount;
     }
 
+    final filtered = _records.where((r) {
+      if (_query.isEmpty) return true;
+      final q = _query.toLowerCase();
+      return r.clubName.toLowerCase().contains(q) ||
+          r.modality.toLowerCase().contains(q) ||
+          r.weaponName.toLowerCase().contains(q);
+    }).toList();
+
     return Scaffold(
       appBar: AppBar(
         title: const Text(
-          'Treinos & Habitualidade',
+          'Habitualidade',
           style: TextStyle(fontWeight: FontWeight.w700),
         ),
         actions: [
@@ -221,13 +231,34 @@ class _TreinosPageState extends State<TreinosPage> {
       floatingActionButton: FloatingActionButton.extended(
         onPressed: _showAddModal,
         icon: const Icon(Icons.add_rounded),
-        label: const Text('Registrar Treino'),
+        label: const Text('Adicionar Habitualidade'),
       ),
       body: _loading
           ? const Center(child: CircularProgressIndicator())
           : ListView(
               padding: const EdgeInsets.fromLTRB(16, 12, 16, 88),
               children: [
+                TextField(
+                  controller: _searchCtrl,
+                  onChanged: (v) => setState(() => _query = v.trim()),
+                  decoration: InputDecoration(
+                    hintText: 'Buscar por Clube/Modalidade',
+                    prefixIcon: const Icon(Icons.search_rounded),
+                    suffixIcon: _query.isNotEmpty
+                        ? IconButton(
+                            icon: const Icon(Icons.clear_rounded),
+                            onPressed: () {
+                              _searchCtrl.clear();
+                              setState(() => _query = '');
+                            },
+                          )
+                        : null,
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(14),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 12),
                 Card(
                   child: Padding(
                     padding: const EdgeInsets.all(16),
@@ -264,15 +295,15 @@ class _TreinosPageState extends State<TreinosPage> {
                   ),
                 ),
                 const SizedBox(height: 12),
-                if (_records.isEmpty)
+                if (filtered.isEmpty)
                   const Padding(
                     padding: EdgeInsets.all(24),
                     child: Center(
-                      child: Text('Nenhum treino registrado ainda.'),
+                      child: Text('Nenhum treino encontrado.'),
                     ),
                   )
                 else
-                  ..._records.map(
+                  ...filtered.map(
                     (r) => Card(
                       margin: const EdgeInsets.only(bottom: 10),
                       child: ListTile(
