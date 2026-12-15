@@ -5,6 +5,7 @@ import 'data/database_helper.dart';
 import 'pages/acervo_page.dart';
 import 'pages/documentos_page.dart';
 import 'pages/onboarding_page.dart';
+import 'pages/perfil_page.dart';
 import 'pages/resumo_page.dart';
 import 'pages/treinos_page.dart';
 import 'theme/app_theme.dart';
@@ -91,9 +92,10 @@ class _AppShellState extends State<AppShell> {
   Widget build(BuildContext context) {
     final pages = [
       ResumoPage(onNavigateTab: _onTabSelected),
+      const TreinosPage(),
       const AcervoPage(),
       const DocumentosPage(),
-      const TreinosPage(),
+      const PerfilPage(),
     ];
 
     return Scaffold(
@@ -106,20 +108,24 @@ class _AppShellState extends State<AppShell> {
         onDestinationSelected: _onTabSelected,
         destinations: const [
           NavigationDestination(
-            icon: Icon(Icons.dashboard_rounded),
-            label: 'Resumo',
+            icon: Icon(Icons.home_rounded),
+            label: 'Início',
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.track_changes_rounded),
+            label: 'Habitualidade',
           ),
           NavigationDestination(
             icon: Icon(Icons.shield_rounded),
-            label: 'Meu Acervo',
+            label: 'Acervo',
           ),
           NavigationDestination(
             icon: Icon(Icons.folder_copy_rounded),
             label: 'Documentos',
           ),
           NavigationDestination(
-            icon: Icon(Icons.track_changes_rounded),
-            label: 'Treinos',
+            icon: Icon(Icons.person_rounded),
+            label: 'Perfil',
           ),
         ],
       ),
