@@ -4,6 +4,7 @@ import 'package:intl/intl.dart';
 import '../data/database_helper.dart';
 import '../models/models.dart';
 import '../theme/app_theme.dart';
+import 'backup_relatorios_page.dart';
 import 'clubes_page.dart';
 import 'estatisticas_page.dart';
 
@@ -75,6 +76,16 @@ class _ResumoPageState extends State<ResumoPage> {
             onPressed: () => Navigator.push(
               context,
               MaterialPageRoute(builder: (_) => const ClubesPage()),
+            ),
+          ),
+          IconButton(
+            tooltip: 'Backup e Relatórios',
+            icon: const Icon(Icons.save_alt_rounded),
+            onPressed: () => Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (_) => const BackupRelatoriosPage(),
+              ),
             ),
           ),
           IconButton(
