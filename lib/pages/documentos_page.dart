@@ -127,7 +127,7 @@ class _DocumentosPageState extends State<DocumentosPage> {
                 ),
                 OutlinedButton.icon(
                   onPressed: () async {
-                    final res = await FilePicker.platform.pickFiles(
+                    final res = await FilePicker.pickFiles(
                       type: FileType.custom,
                       allowedExtensions: ['pdf'],
                     );

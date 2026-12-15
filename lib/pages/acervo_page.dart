@@ -280,7 +280,7 @@ class _AcervoPageState extends State<AcervoPage> {
                     Expanded(
                       child: OutlinedButton.icon(
                         onPressed: () async {
-                          final res = await FilePicker.platform.pickFiles(
+                          final res = await FilePicker.pickFiles(
                             type: FileType.custom,
                             allowedExtensions: ['pdf'],
                           );
