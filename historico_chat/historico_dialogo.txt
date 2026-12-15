@@ -1,0 +1,35 @@
+HISTÓRICO DO DIÁLOGO — PROJETO ACERVO & HABITUS (CTREC)
+Data: 15/12/2026
+Repositório: https://github.com/wederfs40-art/acervo-habitus
+
+1. ANÁLISE INICIAL DO XAPK
+- Descompactação de `MyShooting-Atirador-CAC-e-CR-1.3.8-arm64-v8a.xapk` em `apk_alvo\extraido`.
+- Instalação de Eclipse Temurin JDK 17, JADX e Apktool 3.0.3 no Windows.
+- Análise estática com REA (`identify_flutter_build` e `inspect_dart_aot` em `config.arm64_v8a.apk`) e inspeção do `AndroidManifest.xml`.
+- Geração de `analise-tecnica.md` e `especificacao-novo-app.md`.
+
+2. CRIAÇÃO DO PROJETO FLUTTER DO ZERO
+- Criação do projeto **Acervo & Habitus** (`com.local.acervohabitus`) em `D:\weder\IAs\Antigravit\meu-app-cac`.
+- Banco de dados 100% offline em SQLite (`sqflite`) sem anúncios, rastreadores ou logins externos.
+- Instalação do Flutter SDK (`3.50.3` stable) e Android SDK Command-line Tools (`android-36`, `build-tools;36.0.0`).
+- Geração do primeiro APK release e envio para o repositório GitHub `wederfs40-art/acervo-habitus`.
+
+3. RE-ANÁLISE COM REA E PARIDADE COMPLETA
+- Re-análise profunda com REA confirmando fluxos de onboarding com CPF (`fromCpfSignup`), localização (`forceRegistrationLocation`), clubes (`cmsClub`) e estatísticas.
+- Implementação de:
+  - Onboarding passo a passo (Nome, CPF, Nascimento, CR).
+  - Acervo detalhado (Porte Curta/Longa, Alma Raiada/Lisa, Uso Permitido/Restrito, Sigma, Série).
+  - Documentos com alertas de vencimento no topo da tela inicial.
+  - Habitualidade com localização, modalidades (`Treino`, `Estadual`, `Nacional`) e busca por Clube/Modalidade.
+  - Estatísticas dedicadas (`Geral` / `Métricas`, filtro por ano, gráfico mensal, Própria vs Clube).
+  - Clubes e Entidades na mesma página.
+  - Backup JSON (exportação/importação) e exportação CSV de habitualidades.
+  - Navegação em 5 abas (`Início`, `Habitualidade`, `Acervo`, `Documentos`, `Perfil`) com Conquistas no Perfil.
+
+4. PORTAL PF (GOV.BR) E EDIÇÃO DE PERFIL
+- Integração do Portal PF (`https://portal.pf.gov.br/portal-web-externo/#/solicitacoes`) via `webview_flutter` com permissão `INTERNET` no `AndroidManifest.xml`.
+- Criação da tela `Editar seu perfil` (E-mail, Nome completo, CPF, CR, Data de Nascimento, Telefone e Sexo) com migração do SQLite para versão 3.
+
+5. IDENTIDADE VISUAL CTREC
+- Aplicação da paleta oficial do **CTREC — Clube de Tiro Redenção-Pará** (Preto/Grafite `#141414` / `#1E1E1E`, Dourado Metálico `#D4AF37`, Amarelo Ouro `#F2C900` e Verde Bandeira `#0F6B35`).
+- Validação contínua com `flutter analyze`, `flutter test` e `flutter build apk --release`.

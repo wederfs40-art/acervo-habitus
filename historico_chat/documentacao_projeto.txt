@@ -1,0 +1,41 @@
+DOCUMENTAÇÃO TÉCNICA COMPLETA — ACERVO & HABITUS
+Package ID: com.local.acervohabitus
+Versão: 1.0.0+1
+Stack: Flutter (Dart >= 3.3.0) + SQLite (sqflite) + WebView (webview_flutter)
+
+1. VISÃO GERAL
+Aplicativo offline-first para gestão de atiradores (CAC), sem anúncios, sem rastreadores e sem dependência de servidores privados.
+
+2. IDENTIDADE VISUAL (PALETA CTREC)
+Arquivo: `lib/theme/app_theme.dart`
+- Preto Grafite (`#141414`) e Superfície Escura (`#1E1E1E`)
+- Dourado Metálico (`#D4AF37`) e Amarelo Ouro (`#F2C900`)
+- Verde Bandeira (`#0F6B35`)
+- Suporte completo a Modo Claro e Modo Escuro (Material 3).
+
+3. BANCO DE DADOS OFFLINE (SQLITE v3)
+Arquivo: `lib/data/database_helper.dart` (`acervo_habitus.db`)
+Tabelas:
+- `shooter_profile`: id, full_name, email, cpf, birth_date, cr_number, phone, gender
+- `clubs`: id, name, city_state, cr_or_cnpj, membership_number
+- `weapons`: id, brand, model, type, caliber, size_category, bore_type, usage_control, serial_number, sigma_sinarm, collection_category, doc_status, is_club_weapon
+- `documents`: id, title, type, number, issue_date, expiration_date, notes
+- `habitualities`: id, date_time, club_name, location_label, weapon_id, weapon_name, caliber, ammo_count, modality, is_club_weapon, notes
+
+4. TELAS E NAVEGAÇÃO
+- `lib/main.dart`: `_RootGate` (direciona para Onboarding se não houver perfil) e `AppShell` com 5 abas:
+  1. `Início` (`lib/pages/resumo_page.dart`): alertas de vencimento, atalhos para Estatísticas, Clubes, Portal PF (gov.br), Backup/Relatórios e KPIs.
+  2. `Habitualidade` (`lib/pages/treinos_page.dart`): busca por Clube/Modalidade, estatísticas de disparos, registro com localização e modalidade (`Treino`, `Estadual`, `Nacional`).
+  3. `Acervo` (`lib/pages/acervo_page.dart`): filtro (Todas/Pessoal/Clube), cadastro completo com Porte, Alma, Uso, Sigma e Série.
+  4. `Documentos` (`lib/pages/documentos_page.dart`): CR, CRAF, Guias, Laudos com cálculo automático de validade (Válido, A vencer em 60d, Vencido, Sem validade).
+  5. `Perfil` (`lib/pages/perfil_page.dart`): dados do atirador com acesso à `Editar seu perfil` (`lib/pages/editar_perfil_page.dart`), Estatísticas 12 meses, Conquistas, Clubes e Backup.
+- Telas auxiliares:
+  - `lib/pages/estatisticas_page.dart`: abas Geral/Métricas, filtro por ano, gráfico mensal, Própria vs Clube.
+  - `lib/pages/clubes_page.dart`: cadastro e listagem de Clubes e Entidades.
+  - `lib/pages/backup_relatorios_page.dart`: exportação/importação JSON e exportação CSV.
+  - `lib/pages/portal_pf_page.dart`: WebView integrado para `https://portal.pf.gov.br/portal-web-externo/#/solicitacoes`.
+
+5. BUILD E TESTES
+- Análise estática: `flutter analyze`
+- Testes automatizados: `flutter test` (`test/widget_test.dart`)
+- APK Release: `flutter build apk --release` -> `build/app/outputs/flutter-apk/app-release.apk`
