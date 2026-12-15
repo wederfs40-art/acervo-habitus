@@ -29,3 +29,7 @@ Repositório: https://github.com/wederfs40-art/acervo-habitus
 - Leitura automática de texto 100% offline para PDFs (`syncfusion_flutter_pdf`) e Imagens (`google_mlkit_text_recognition`), com abertura de anexos via `open_filex`.
 - Backup e Restauração completa em `.zip` (`archive` + `share_plus`), compactando o banco SQLite e a pasta `anexos/`.
 - Validação final com `flutter analyze`, `flutter test` e `flutter build apk --release` (`88.8 MB`).
+
+6. ARQUITETURA SERVIDOR DO APP ORIGINAL
+- Confirmação de que o app original utiliza backend online (`https://api.myshooting.app/v1`), provedores de API (`HabitualityApiProvider`) e painel CMS (`cmsClub`) para sincronização, clubes, assinaturas PRO e integração Shooting House.
+- O Acervo & Habitus mantém arquitetura 100% offline-first em SQLite com backup/restauração em `.zip`.
