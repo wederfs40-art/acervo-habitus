@@ -1,10 +1,14 @@
+import 'dart:io';
+
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:intl/intl.dart';
 import 'package:path/path.dart' as p;
 
 import '../data/database_helper.dart';
 import '../models/models.dart';
+import '../services/ocr_attachment_service.dart';
 import '../theme/app_theme.dart';
 
 class DocumentosPage extends StatefulWidget {
@@ -35,12 +39,76 @@ class _DocumentosPageState extends State<DocumentosPage> {
     });
   }
 
+  void _showAttachmentPreview(ShooterDocument doc) {
+    final path = doc.pdfPath;
+    if (path.isEmpty || !File(path).existsSync()) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Nenhum anexo encontrado neste documento.')),
+      );
+      return;
+    }
+
+    showDialog<void>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text(doc.title),
+        content: OcrAttachmentService.isImagePath(path)
+            ? Image.file(File(path), fit: BoxFit.contain)
+            : Text('Arquivo PDF salvo localmente:\n\n$path'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: const Text('Fechar'),
+          ),
+        ],
+      ),
+    );
+  }
+
   Future<void> _showAddModal() async {
     final titleCtrl = TextEditingController();
     final numberCtrl = TextEditingController();
+    final notesCtrl = TextEditingController();
     String type = 'CR';
     DateTime? expirationDate;
-    String pdfPath = '';
+    String anexoPath = '';
+    bool runningOcr = false;
+
+    Future<void> handleSelectedFile(
+      String rawPath,
+      StateSetter setModalState,
+    ) async {
+      final savedPath = await OcrAttachmentService.saveLocalCopy(rawPath);
+      setModalState(() {
+        anexoPath = savedPath;
+        runningOcr = OcrAttachmentService.isImagePath(savedPath);
+      });
+
+      if (OcrAttachmentService.isImagePath(savedPath)) {
+        try {
+          final ocr =
+              await OcrAttachmentService.analyzeDocumentImage(savedPath);
+          setModalState(() {
+            if (ocr.registryNumber != null && numberCtrl.text.isEmpty) {
+              numberCtrl.text = ocr.registryNumber!;
+            }
+            if (ocr.expirationDate != null && expirationDate == null) {
+              expirationDate = ocr.expirationDate;
+            }
+            final extra = <String>[];
+            if (ocr.caliber != null) extra.add('Calibre: ${ocr.caliber}');
+            if (ocr.serialNumber != null) {
+              extra.add('Série: ${ocr.serialNumber}');
+            }
+            if (extra.isNotEmpty && notesCtrl.text.isEmpty) {
+              notesCtrl.text = extra.join(' • ');
+            }
+          });
+        } finally {
+          setModalState(() => runningOcr = false);
+        }
+      }
+    }
 
     final saved = await showModalBottomSheet<bool>(
       context: context,
@@ -65,7 +133,75 @@ class _DocumentosPageState extends State<DocumentosPage> {
                         fontWeight: FontWeight.w700,
                       ),
                 ),
-                const SizedBox(height: 14),
+                const SizedBox(height: 12),
+                Row(
+                  children: [
+                    Expanded(
+                      child: OutlinedButton.icon(
+                        onPressed: runningOcr
+                            ? null
+                            : () async {
+                                final res = await FilePicker.pickFiles(
+                                  type: FileType.custom,
+                                  allowedExtensions: [
+                                    'pdf',
+                                    'jpg',
+                                    'jpeg',
+                                    'png'
+                                  ],
+                                );
+                                if (res.isNotEmpty &&
+                                    res.single.path != null) {
+                                  await handleSelectedFile(
+                                    res.single.path!,
+                                    setModalState,
+                                  );
+                                }
+                              },
+                        icon: const Icon(Icons.attach_file_rounded),
+                        label: const Text('Anexar PDF/Imagem'),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: OutlinedButton.icon(
+                        onPressed: runningOcr
+                            ? null
+                            : () async {
+                                final picked = await ImagePicker().pickImage(
+                                  source: ImageSource.camera,
+                                  imageQuality: 85,
+                                );
+                                if (picked != null) {
+                                  await handleSelectedFile(
+                                    picked.path,
+                                    setModalState,
+                                  );
+                                }
+                              },
+                        icon: const Icon(Icons.photo_camera_rounded),
+                        label: const Text('Fotografar'),
+                      ),
+                    ),
+                  ],
+                ),
+                if (runningOcr) ...[
+                  const SizedBox(height: 8),
+                  const LinearProgressIndicator(),
+                  const SizedBox(height: 4),
+                  const Text(
+                    'Lendo documento via OCR offline...',
+                    style: TextStyle(fontSize: 12),
+                  ),
+                ],
+                if (anexoPath.isNotEmpty) ...[
+                  const SizedBox(height: 6),
+                  Text(
+                    'Anexo: ${p.basename(anexoPath)}',
+                    style: const TextStyle(fontSize: 12),
+                  ),
+                ],
+                const SizedBox(height: 12),
                 DropdownButtonFormField<String>(
                   initialValue: type,
                   decoration: const InputDecoration(
@@ -100,7 +236,15 @@ class _DocumentosPageState extends State<DocumentosPage> {
                 TextField(
                   controller: numberCtrl,
                   decoration: const InputDecoration(
-                    labelText: 'Número do Documento',
+                    labelText: 'Número do Documento / SIGMA',
+                    border: OutlineInputBorder(),
+                  ),
+                ),
+                const SizedBox(height: 10),
+                TextField(
+                  controller: notesCtrl,
+                  decoration: const InputDecoration(
+                    labelText: 'Observações (Calibre / Série)',
                     border: OutlineInputBorder(),
                   ),
                 ),
@@ -109,7 +253,7 @@ class _DocumentosPageState extends State<DocumentosPage> {
                   onPressed: () async {
                     final picked = await showDatePicker(
                       context: ctx,
-                      initialDate:
+                      initialDate: expirationDate ??
                           DateTime.now().add(const Duration(days: 365)),
                       firstDate: DateTime(2015),
                       lastDate: DateTime(2045),
@@ -125,24 +269,6 @@ class _DocumentosPageState extends State<DocumentosPage> {
                         : 'Vencimento: ${DateFormat('dd/MM/yyyy').format(expirationDate!)}',
                   ),
                 ),
-                OutlinedButton.icon(
-                  onPressed: () async {
-                    final res = await FilePicker.pickFiles(
-                      type: FileType.custom,
-                      allowedExtensions: ['pdf'],
-                    );
-                    if (res.isNotEmpty && res.single.path != null) {
-                      setModalState(() => pdfPath = res.single.path!);
-                    }
-                  },
-                  icon: const Icon(Icons.picture_as_pdf_rounded),
-                  label: Text(
-                    pdfPath.isEmpty
-                        ? 'Anexar Documento (PDF)'
-                        : 'PDF: ${p.basename(pdfPath)}',
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ),
                 const SizedBox(height: 14),
                 FilledButton.icon(
                   onPressed: () async {
@@ -154,7 +280,8 @@ class _DocumentosPageState extends State<DocumentosPage> {
                         number: numberCtrl.text.trim(),
                         issueDate: DateTime.now(),
                         expirationDate: expirationDate,
-                        pdfPath: pdfPath,
+                        notes: notesCtrl.text.trim(),
+                        pdfPath: anexoPath,
                       ),
                     );
                     if (ctx.mounted) Navigator.pop(ctx, true);
@@ -230,13 +357,19 @@ class _DocumentosPageState extends State<DocumentosPage> {
                         ),
                         subtitle: Text(
                           '${d.type}${d.number.isNotEmpty ? ' • Nº ${d.number}' : ''}'
-                          '${d.pdfPath.isNotEmpty ? ' • PDF anexado' : ''}'
+                          '${d.pdfPath.isNotEmpty ? ' • Anexo salvo' : ''}'
                           '${d.expirationDate != null ? '\nVence: ${DateFormat('dd/MM/yyyy').format(d.expirationDate!)}' : ''}',
                         ),
                         isThreeLine: d.expirationDate != null,
                         trailing: Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
+                            if (d.pdfPath.isNotEmpty)
+                              IconButton(
+                                tooltip: 'Visualizar anexo',
+                                icon: const Icon(Icons.visibility_rounded),
+                                onPressed: () => _showAttachmentPreview(d),
+                              ),
                             Chip(
                               label: Text(
                                 label,

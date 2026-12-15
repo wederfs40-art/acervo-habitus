@@ -245,6 +245,7 @@ class HabitualityRecord {
   final String modality; // Treino | Estadual | Nacional
   final bool isClubWeapon;
   final String notes;
+  final String anexoPath;
 
   const HabitualityRecord({
     this.id,
@@ -258,6 +259,7 @@ class HabitualityRecord {
     required this.modality,
     this.isClubWeapon = false,
     this.notes = '',
+    this.anexoPath = '',
   });
 
   Map<String, dynamic> toMap() => {
@@ -272,6 +274,7 @@ class HabitualityRecord {
         'modality': modality,
         'is_club_weapon': isClubWeapon ? 1 : 0,
         'notes': notes,
+        'anexo_path': anexoPath,
       };
 
   factory HabitualityRecord.fromMap(Map<String, dynamic> map) =>
@@ -287,5 +290,6 @@ class HabitualityRecord {
         modality: map['modality'] as String,
         isClubWeapon: (map['is_club_weapon'] as int? ?? 0) == 1,
         notes: map['notes'] as String? ?? '',
+        anexoPath: map['anexo_path'] as String? ?? '',
       );
 }

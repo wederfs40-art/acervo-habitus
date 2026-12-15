@@ -15,7 +15,7 @@ class DatabaseHelper {
     final fullPath = p.join(dbPath, 'acervo_habitus.db');
     _db = await openDatabase(
       fullPath,
-      version: 4,
+      version: 5,
       onCreate: (db, version) async {
         await db.execute('''
           CREATE TABLE shooter_profile (
@@ -87,7 +87,8 @@ class DatabaseHelper {
             ammo_count INTEGER NOT NULL,
             modality TEXT NOT NULL,
             is_club_weapon INTEGER NOT NULL DEFAULT 0,
-            notes TEXT NOT NULL DEFAULT ''
+            notes TEXT NOT NULL DEFAULT '',
+            anexo_path TEXT NOT NULL DEFAULT ''
           )
         ''');
       },
@@ -141,6 +142,10 @@ class DatabaseHelper {
               "ALTER TABLE weapons ADD COLUMN craf_pdf_path TEXT NOT NULL DEFAULT ''");
           await db.execute(
               "ALTER TABLE documents ADD COLUMN pdf_path TEXT NOT NULL DEFAULT ''");
+        }
+        if (oldVersion < 5) {
+          await db.execute(
+              "ALTER TABLE habitualities ADD COLUMN anexo_path TEXT NOT NULL DEFAULT ''");
         }
       },
     );

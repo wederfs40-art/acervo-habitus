@@ -1,8 +1,12 @@
+import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:intl/intl.dart';
+import 'package:path/path.dart' as p;
 
 import '../data/database_helper.dart';
 import '../models/models.dart';
+import '../services/ocr_attachment_service.dart';
 import '../theme/app_theme.dart';
 import 'estatisticas_page.dart';
 
@@ -53,6 +57,37 @@ class _TreinosPageState extends State<TreinosPage> {
     int? selectedWeaponId;
     DateTime selectedDate = DateTime.now();
     TimeOfDay selectedTime = TimeOfDay.now();
+    String anexoPath = '';
+    bool runningOcr = false;
+
+    Future<void> handleAttachment(
+      String rawPath,
+      StateSetter setModalState,
+    ) async {
+      final savedPath = await OcrAttachmentService.saveLocalCopy(rawPath);
+      setModalState(() {
+        anexoPath = savedPath;
+        runningOcr = OcrAttachmentService.isImagePath(savedPath);
+      });
+
+      if (OcrAttachmentService.isImagePath(savedPath)) {
+        try {
+          final ocr =
+              await OcrAttachmentService.analyzeHabitualityImage(savedPath);
+          setModalState(() {
+            if (ocr.date != null) selectedDate = ocr.date!;
+            if (ocr.clubName != null && clubCtrl.text.isEmpty) {
+              clubCtrl.text = ocr.clubName!;
+            }
+            if (ocr.ammoCount != null) {
+              ammoCtrl.text = '${ocr.ammoCount}';
+            }
+          });
+        } finally {
+          setModalState(() => runningOcr = false);
+        }
+      }
+    }
 
     final saved = await showModalBottomSheet<bool>(
       context: context,
@@ -240,6 +275,68 @@ class _TreinosPageState extends State<TreinosPage> {
                     ),
                   ],
                 ),
+                Row(
+                  children: [
+                    Expanded(
+                      child: OutlinedButton.icon(
+                        onPressed: runningOcr
+                            ? null
+                            : () async {
+                                final res = await FilePicker.pickFiles(
+                                  type: FileType.custom,
+                                  allowedExtensions: [
+                                    'pdf',
+                                    'jpg',
+                                    'jpeg',
+                                    'png'
+                                  ],
+                                );
+                                if (res.isNotEmpty &&
+                                    res.single.path != null) {
+                                  await handleAttachment(
+                                    res.single.path!,
+                                    setModalState,
+                                  );
+                                }
+                              },
+                        icon: const Icon(Icons.attach_file_rounded),
+                        label: const Text('Anexar Súmula'),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: OutlinedButton.icon(
+                        onPressed: runningOcr
+                            ? null
+                            : () async {
+                                final picked = await ImagePicker().pickImage(
+                                  source: ImageSource.camera,
+                                  imageQuality: 85,
+                                );
+                                if (picked != null) {
+                                  await handleAttachment(
+                                    picked.path,
+                                    setModalState,
+                                  );
+                                }
+                              },
+                        icon: const Icon(Icons.photo_camera_rounded),
+                        label: const Text('Fotografar'),
+                      ),
+                    ),
+                  ],
+                ),
+                if (runningOcr) ...[
+                  const SizedBox(height: 6),
+                  const LinearProgressIndicator(),
+                ],
+                if (anexoPath.isNotEmpty) ...[
+                  const SizedBox(height: 4),
+                  Text(
+                    'Anexo: ${p.basename(anexoPath)}',
+                    style: const TextStyle(fontSize: 12),
+                  ),
+                ],
                 const SizedBox(height: 14),
                 FilledButton.icon(
                   onPressed: () async {
@@ -267,6 +364,7 @@ class _TreinosPageState extends State<TreinosPage> {
                         ammoCount: ammo,
                         modality: modality,
                         isClubWeapon: isClubWeapon,
+                        anexoPath: anexoPath,
                       ),
                     );
                     if (ctx.mounted) Navigator.pop(ctx, true);
