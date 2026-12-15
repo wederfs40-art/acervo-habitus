@@ -1,12 +1,14 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:intl/intl.dart';
 
 import '../data/database_helper.dart';
 import '../models/models.dart';
+import '../services/backup_service.dart';
 
 class BackupRelatoriosPage extends StatefulWidget {
   const BackupRelatoriosPage({super.key});
@@ -179,6 +181,64 @@ class _BackupRelatoriosPageState extends State<BackupRelatoriosPage> {
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
+          Card(
+            child: ListTile(
+              leading: const Icon(Icons.archive_rounded),
+              title: const Text('Exportar Backup Completo (.zip)'),
+              subtitle: const Text(
+                'Compacta banco SQLite + anexos e abre compartilhamento.',
+              ),
+              onTap: _busy
+                  ? null
+                  : () async {
+                      setState(() => _busy = true);
+                      try {
+                        final path = await BackupService.exportBackupZip();
+                        if (mounted) setState(() => _lastExportPath = path);
+                      } finally {
+                        if (mounted) setState(() => _busy = false);
+                      }
+                    },
+            ),
+          ),
+          const SizedBox(height: 10),
+          Card(
+            child: ListTile(
+              leading: const Icon(Icons.unarchive_rounded),
+              title: const Text('Restaurar Backup (.zip)'),
+              subtitle: const Text(
+                'Seleciona um arquivo .zip para restaurar banco e anexos.',
+              ),
+              onTap: _busy
+                  ? null
+                  : () async {
+                      final res = await FilePicker.pickFiles(
+                        type: FileType.custom,
+                        allowedExtensions: ['zip'],
+                      );
+                      if (res.isEmpty || res.single.path == null) return;
+                      setState(() => _busy = true);
+                      try {
+                        await BackupService.restoreBackupZip(
+                            res.single.path!);
+                        if (!context.mounted) return;
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          const SnackBar(
+                            content: Text('Backup restaurado com sucesso!'),
+                          ),
+                        );
+                      } catch (e) {
+                        if (!context.mounted) return;
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(content: Text('Erro ao restaurar: $e')),
+                        );
+                      } finally {
+                        if (mounted) setState(() => _busy = false);
+                      }
+                    },
+            ),
+          ),
+          const SizedBox(height: 10),
           Card(
             child: ListTile(
               leading: const Icon(Icons.download_rounded),

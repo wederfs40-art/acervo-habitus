@@ -4,11 +4,12 @@ import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:intl/intl.dart';
+import 'package:open_filex/open_filex.dart';
 import 'package:path/path.dart' as p;
 
 import '../data/database_helper.dart';
 import '../models/models.dart';
-import '../services/ocr_attachment_service.dart';
+import '../services/document_parser_service.dart';
 import '../theme/app_theme.dart';
 
 class DocumentosPage extends StatefulWidget {
@@ -39,7 +40,7 @@ class _DocumentosPageState extends State<DocumentosPage> {
     });
   }
 
-  void _showAttachmentPreview(ShooterDocument doc) {
+  Future<void> _showAttachmentPreview(ShooterDocument doc) async {
     final path = doc.pdfPath;
     if (path.isEmpty || !File(path).existsSync()) {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -48,21 +49,7 @@ class _DocumentosPageState extends State<DocumentosPage> {
       return;
     }
 
-    showDialog<void>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: Text(doc.title),
-        content: OcrAttachmentService.isImagePath(path)
-            ? Image.file(File(path), fit: BoxFit.contain)
-            : Text('Arquivo PDF salvo localmente:\n\n$path'),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx),
-            child: const Text('Fechar'),
-          ),
-        ],
-      ),
-    );
+    await OpenFilex.open(path);
   }
 
   Future<void> _showAddModal() async {
@@ -78,35 +65,32 @@ class _DocumentosPageState extends State<DocumentosPage> {
       String rawPath,
       StateSetter setModalState,
     ) async {
-      final savedPath = await OcrAttachmentService.saveLocalCopy(rawPath);
+      final savedPath = await DocumentParserService.saveLocalCopy(rawPath);
       setModalState(() {
         anexoPath = savedPath;
-        runningOcr = OcrAttachmentService.isImagePath(savedPath);
+        runningOcr = true;
       });
 
-      if (OcrAttachmentService.isImagePath(savedPath)) {
-        try {
-          final ocr =
-              await OcrAttachmentService.analyzeDocumentImage(savedPath);
-          setModalState(() {
-            if (ocr.registryNumber != null && numberCtrl.text.isEmpty) {
-              numberCtrl.text = ocr.registryNumber!;
-            }
-            if (ocr.expirationDate != null && expirationDate == null) {
-              expirationDate = ocr.expirationDate;
-            }
-            final extra = <String>[];
-            if (ocr.caliber != null) extra.add('Calibre: ${ocr.caliber}');
-            if (ocr.serialNumber != null) {
-              extra.add('Série: ${ocr.serialNumber}');
-            }
-            if (extra.isNotEmpty && notesCtrl.text.isEmpty) {
-              notesCtrl.text = extra.join(' • ');
-            }
-          });
-        } finally {
-          setModalState(() => runningOcr = false);
-        }
+      try {
+        final ocr = await DocumentParserService.parseFile(savedPath);
+        setModalState(() {
+          if (ocr.registryNumber != null && numberCtrl.text.isEmpty) {
+            numberCtrl.text = ocr.registryNumber!;
+          }
+          if (ocr.expirationDate != null && expirationDate == null) {
+            expirationDate = ocr.expirationDate;
+          }
+          final extra = <String>[];
+          if (ocr.caliber != null) extra.add('Calibre: ${ocr.caliber}');
+          if (ocr.serialNumber != null) {
+            extra.add('Série: ${ocr.serialNumber}');
+          }
+          if (extra.isNotEmpty && notesCtrl.text.isEmpty) {
+            notesCtrl.text = extra.join(' • ');
+          }
+        });
+      } finally {
+        setModalState(() => runningOcr = false);
       }
     }
 

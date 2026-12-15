@@ -6,7 +6,7 @@ import 'package:path/path.dart' as p;
 
 import '../data/database_helper.dart';
 import '../models/models.dart';
-import '../services/ocr_attachment_service.dart';
+import '../services/document_parser_service.dart';
 import '../theme/app_theme.dart';
 import 'estatisticas_page.dart';
 
@@ -64,28 +64,25 @@ class _TreinosPageState extends State<TreinosPage> {
       String rawPath,
       StateSetter setModalState,
     ) async {
-      final savedPath = await OcrAttachmentService.saveLocalCopy(rawPath);
+      final savedPath = await DocumentParserService.saveLocalCopy(rawPath);
       setModalState(() {
         anexoPath = savedPath;
-        runningOcr = OcrAttachmentService.isImagePath(savedPath);
+        runningOcr = true;
       });
 
-      if (OcrAttachmentService.isImagePath(savedPath)) {
-        try {
-          final ocr =
-              await OcrAttachmentService.analyzeHabitualityImage(savedPath);
-          setModalState(() {
-            if (ocr.date != null) selectedDate = ocr.date!;
-            if (ocr.clubName != null && clubCtrl.text.isEmpty) {
-              clubCtrl.text = ocr.clubName!;
-            }
-            if (ocr.ammoCount != null) {
-              ammoCtrl.text = '${ocr.ammoCount}';
-            }
-          });
-        } finally {
-          setModalState(() => runningOcr = false);
-        }
+      try {
+        final ocr = await DocumentParserService.parseFile(savedPath);
+        setModalState(() {
+          if (ocr.eventDate != null) selectedDate = ocr.eventDate!;
+          if (ocr.clubName != null && clubCtrl.text.isEmpty) {
+            clubCtrl.text = ocr.clubName!;
+          }
+          if (ocr.ammoCount != null) {
+            ammoCtrl.text = '${ocr.ammoCount}';
+          }
+        });
+      } finally {
+        setModalState(() => runningOcr = false);
       }
     }
 
