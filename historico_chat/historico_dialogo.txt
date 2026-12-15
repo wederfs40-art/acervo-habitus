@@ -12,24 +12,20 @@ Repositório: https://github.com/wederfs40-art/acervo-habitus
 - Criação do projeto **Acervo & Habitus** (`com.local.acervohabitus`) em `D:\weder\IAs\Antigravit\meu-app-cac`.
 - Banco de dados 100% offline em SQLite (`sqflite`) sem anúncios, rastreadores ou logins externos.
 - Instalação do Flutter SDK (`3.50.3` stable) e Android SDK Command-line Tools (`android-36`, `build-tools;36.0.0`).
-- Geração do primeiro APK release e envio para o repositório GitHub `wederfs40-art/acervo-habitus`.
 
 3. RE-ANÁLISE COM REA E PARIDADE COMPLETA
 - Re-análise profunda com REA confirmando fluxos de onboarding com CPF (`fromCpfSignup`), localização (`forceRegistrationLocation`), clubes (`cmsClub`) e estatísticas.
-- Implementação de:
-  - Onboarding passo a passo (Nome, CPF, Nascimento, CR).
-  - Acervo detalhado (Porte Curta/Longa, Alma Raiada/Lisa, Uso Permitido/Restrito, Sigma, Série).
-  - Documentos com alertas de vencimento no topo da tela inicial.
-  - Habitualidade com localização, modalidades (`Treino`, `Estadual`, `Nacional`) e busca por Clube/Modalidade.
-  - Estatísticas dedicadas (`Geral` / `Métricas`, filtro por ano, gráfico mensal, Própria vs Clube).
-  - Clubes e Entidades na mesma página.
-  - Backup JSON (exportação/importação) e exportação CSV de habitualidades.
-  - Navegação em 5 abas (`Início`, `Habitualidade`, `Acervo`, `Documentos`, `Perfil`) com Conquistas no Perfil.
+- Implementação de Onboarding, Acervo detalhado, Documentos com alertas de vencimento, Habitualidade com localização/busca, Estatísticas dedicadas, Clubes e Entidades, e navegação em 5 abas (`Início`, `Habitualidade`, `Acervo`, `Documentos`, `Perfil`) com Conquistas.
 
-4. PORTAL PF (GOV.BR) E EDIÇÃO DE PERFIL
-- Integração do Portal PF (`https://portal.pf.gov.br/portal-web-externo/#/solicitacoes`) via `webview_flutter` com permissão `INTERNET` no `AndroidManifest.xml`.
-- Criação da tela `Editar seu perfil` (E-mail, Nome completo, CPF, CR, Data de Nascimento, Telefone e Sexo) com migração do SQLite para versão 3.
-
-5. IDENTIDADE VISUAL CTREC
+4. PORTAL PF (GOV.BR), EDIÇÃO DE PERFIL E IDENTIDADE CTREC
+- Integração do Portal PF (`https://portal.pf.gov.br/portal-web-externo/#/solicitacoes`) via `webview_flutter` com permissão `INTERNET`.
+- Criação da tela `Editar seu perfil` (E-mail, Nome, CPF, CR, Nascimento, Telefone, Sexo e Foto via Câmera/Galeria).
 - Aplicação da paleta oficial do **CTREC — Clube de Tiro Redenção-Pará** (Preto/Grafite `#141414` / `#1E1E1E`, Dourado Metálico `#D4AF37`, Amarelo Ouro `#F2C900` e Verde Bandeira `#0F6B35`).
-- Validação contínua com `flutter analyze`, `flutter test` e `flutter build apk --release`.
+
+5. ANEXOS LOCAIS, LEITURA DE PDF/OCR OFFLINE E BACKUP .ZIP
+- Edição de armas no Acervo com foto do equipamento e CRAF em PDF.
+- Cadastro de Clubes com logo e localização automática via GPS (`geolocator`).
+- Lançamento de Habitualidade com horário, seleção de clube cadastrado e arma do acervo.
+- Leitura automática de texto 100% offline para PDFs (`syncfusion_flutter_pdf`) e Imagens (`google_mlkit_text_recognition`), com abertura de anexos via `open_filex`.
+- Backup e Restauração completa em `.zip` (`archive` + `share_plus`), compactando o banco SQLite e a pasta `anexos/`.
+- Validação final com `flutter analyze`, `flutter test` e `flutter build apk --release` (`88.8 MB`).
