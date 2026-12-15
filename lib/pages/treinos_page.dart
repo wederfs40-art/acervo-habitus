@@ -17,6 +17,8 @@ class _TreinosPageState extends State<TreinosPage> {
   final _db = DatabaseHelper.instance;
   final _searchCtrl = TextEditingController();
   List<HabitualityRecord> _records = [];
+  List<Weapon> _weapons = [];
+  List<ClubEntity> _clubs = [];
   String _query = '';
   bool _loading = true;
 
@@ -29,9 +31,13 @@ class _TreinosPageState extends State<TreinosPage> {
   Future<void> _load() async {
     setState(() => _loading = true);
     final items = await _db.getHabitualities();
+    final weapons = await _db.getWeapons();
+    final clubs = await _db.getClubs();
     if (!mounted) return;
     setState(() {
       _records = items;
+      _weapons = weapons;
+      _clubs = clubs;
       _loading = false;
     });
   }
@@ -44,7 +50,9 @@ class _TreinosPageState extends State<TreinosPage> {
     final ammoCtrl = TextEditingController(text: '50');
     String modality = 'Treino';
     bool isClubWeapon = false;
+    int? selectedWeaponId;
     DateTime selectedDate = DateTime.now();
+    TimeOfDay selectedTime = TimeOfDay.now();
 
     final saved = await showModalBottomSheet<bool>(
       context: context,
@@ -70,6 +78,31 @@ class _TreinosPageState extends State<TreinosPage> {
                       ),
                 ),
                 const SizedBox(height: 14),
+                if (_clubs.isNotEmpty) ...[
+                  DropdownButtonFormField<ClubEntity>(
+                    decoration: const InputDecoration(
+                      labelText: 'Selecionar Clube Cadastrado',
+                      border: OutlineInputBorder(),
+                    ),
+                    items: _clubs
+                        .map((c) => DropdownMenuItem(
+                              value: c,
+                              child: Text(c.name),
+                            ))
+                        .toList(),
+                    onChanged: (c) {
+                      if (c != null) {
+                        setModalState(() {
+                          clubCtrl.text = c.name;
+                          if (c.cityState.isNotEmpty) {
+                            locationCtrl.text = c.cityState;
+                          }
+                        });
+                      }
+                    },
+                  ),
+                  const SizedBox(height: 10),
+                ],
                 TextField(
                   controller: clubCtrl,
                   decoration: const InputDecoration(
@@ -87,6 +120,31 @@ class _TreinosPageState extends State<TreinosPage> {
                   ),
                 ),
                 const SizedBox(height: 10),
+                if (_weapons.isNotEmpty) ...[
+                  DropdownButtonFormField<Weapon>(
+                    decoration: const InputDecoration(
+                      labelText: 'Selecionar Arma do Acervo',
+                      border: OutlineInputBorder(),
+                    ),
+                    items: _weapons
+                        .map((w) => DropdownMenuItem(
+                              value: w,
+                              child: Text('${w.displayName} (${w.caliber})'),
+                            ))
+                        .toList(),
+                    onChanged: (w) {
+                      if (w != null) {
+                        setModalState(() {
+                          selectedWeaponId = w.id;
+                          weaponCtrl.text = w.displayName;
+                          caliberCtrl.text = w.caliber;
+                          isClubWeapon = w.isClubWeapon;
+                        });
+                      }
+                    },
+                  ),
+                  const SizedBox(height: 10),
+                ],
                 TextField(
                   controller: weaponCtrl,
                   decoration: const InputDecoration(
@@ -142,22 +200,45 @@ class _TreinosPageState extends State<TreinosPage> {
                   value: isClubWeapon,
                   onChanged: (v) => setModalState(() => isClubWeapon = v),
                 ),
-                OutlinedButton.icon(
-                  onPressed: () async {
-                    final picked = await showDatePicker(
-                      context: ctx,
-                      initialDate: selectedDate,
-                      firstDate: DateTime(2015),
-                      lastDate: DateTime.now().add(const Duration(days: 1)),
-                    );
-                    if (picked != null) {
-                      setModalState(() => selectedDate = picked);
-                    }
-                  },
-                  icon: const Icon(Icons.calendar_today_rounded),
-                  label: Text(
-                    'Data: ${DateFormat('dd/MM/yyyy').format(selectedDate)}',
-                  ),
+                Row(
+                  children: [
+                    Expanded(
+                      child: OutlinedButton.icon(
+                        onPressed: () async {
+                          final picked = await showDatePicker(
+                            context: ctx,
+                            initialDate: selectedDate,
+                            firstDate: DateTime(2015),
+                            lastDate:
+                                DateTime.now().add(const Duration(days: 1)),
+                          );
+                          if (picked != null) {
+                            setModalState(() => selectedDate = picked);
+                          }
+                        },
+                        icon: const Icon(Icons.calendar_today_rounded),
+                        label: Text(
+                          DateFormat('dd/MM/yyyy').format(selectedDate),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: OutlinedButton.icon(
+                        onPressed: () async {
+                          final picked = await showTimePicker(
+                            context: ctx,
+                            initialTime: selectedTime,
+                          );
+                          if (picked != null) {
+                            setModalState(() => selectedTime = picked);
+                          }
+                        },
+                        icon: const Icon(Icons.access_time_rounded),
+                        label: Text(selectedTime.format(ctx)),
+                      ),
+                    ),
+                  ],
                 ),
                 const SizedBox(height: 14),
                 FilledButton.icon(
@@ -168,11 +249,19 @@ class _TreinosPageState extends State<TreinosPage> {
                       return;
                     }
                     final ammo = int.tryParse(ammoCtrl.text.trim()) ?? 0;
+                    final fullDateTime = DateTime(
+                      selectedDate.year,
+                      selectedDate.month,
+                      selectedDate.day,
+                      selectedTime.hour,
+                      selectedTime.minute,
+                    );
                     await _db.insertHabituality(
                       HabitualityRecord(
-                        dateTime: selectedDate,
+                        dateTime: fullDateTime,
                         clubName: clubCtrl.text.trim(),
                         locationLabel: locationCtrl.text.trim(),
+                        weaponId: selectedWeaponId,
                         weaponName: weaponCtrl.text.trim(),
                         caliber: caliberCtrl.text.trim(),
                         ammoCount: ammo,
@@ -320,7 +409,7 @@ class _TreinosPageState extends State<TreinosPage> {
                           style: const TextStyle(fontWeight: FontWeight.w700),
                         ),
                         subtitle: Text(
-                          '${r.modality} • ${r.clubName}${r.locationLabel.isNotEmpty ? ' (${r.locationLabel})' : ''}\n${DateFormat('dd/MM/yyyy').format(r.dateTime)} • ${r.ammoCount} disparos',
+                          '${r.modality} • ${r.clubName}${r.locationLabel.isNotEmpty ? ' (${r.locationLabel})' : ''}\n${DateFormat('dd/MM/yyyy • HH:mm').format(r.dateTime)} • ${r.ammoCount} disparos',
                         ),
                         isThreeLine: true,
                         trailing: IconButton(

@@ -15,7 +15,7 @@ class DatabaseHelper {
     final fullPath = p.join(dbPath, 'acervo_habitus.db');
     _db = await openDatabase(
       fullPath,
-      version: 3,
+      version: 4,
       onCreate: (db, version) async {
         await db.execute('''
           CREATE TABLE shooter_profile (
@@ -26,7 +26,8 @@ class DatabaseHelper {
             birth_date TEXT NOT NULL,
             cr_number TEXT NOT NULL DEFAULT '',
             phone TEXT NOT NULL DEFAULT '',
-            gender TEXT NOT NULL DEFAULT 'Masculino'
+            gender TEXT NOT NULL DEFAULT 'Masculino',
+            photo_path TEXT NOT NULL DEFAULT ''
           )
         ''');
 
@@ -36,7 +37,8 @@ class DatabaseHelper {
             name TEXT NOT NULL,
             city_state TEXT NOT NULL,
             cr_or_cnpj TEXT NOT NULL DEFAULT '',
-            membership_number TEXT NOT NULL DEFAULT ''
+            membership_number TEXT NOT NULL DEFAULT '',
+            logo_path TEXT NOT NULL DEFAULT ''
           )
         ''');
 
@@ -54,7 +56,9 @@ class DatabaseHelper {
             sigma_sinarm TEXT NOT NULL,
             collection_category TEXT NOT NULL,
             doc_status TEXT NOT NULL,
-            is_club_weapon INTEGER NOT NULL DEFAULT 0
+            is_club_weapon INTEGER NOT NULL DEFAULT 0,
+            image_path TEXT NOT NULL DEFAULT '',
+            craf_pdf_path TEXT NOT NULL DEFAULT ''
           )
         ''');
 
@@ -66,7 +70,8 @@ class DatabaseHelper {
             number TEXT NOT NULL,
             issue_date TEXT,
             expiration_date TEXT,
-            notes TEXT NOT NULL DEFAULT ''
+            notes TEXT NOT NULL DEFAULT '',
+            pdf_path TEXT NOT NULL DEFAULT ''
           )
         ''');
 
@@ -125,6 +130,18 @@ class DatabaseHelper {
           await db.execute(
               "ALTER TABLE shooter_profile ADD COLUMN gender TEXT NOT NULL DEFAULT 'Masculino'");
         }
+        if (oldVersion < 4) {
+          await db.execute(
+              "ALTER TABLE shooter_profile ADD COLUMN photo_path TEXT NOT NULL DEFAULT ''");
+          await db.execute(
+              "ALTER TABLE clubs ADD COLUMN logo_path TEXT NOT NULL DEFAULT ''");
+          await db.execute(
+              "ALTER TABLE weapons ADD COLUMN image_path TEXT NOT NULL DEFAULT ''");
+          await db.execute(
+              "ALTER TABLE weapons ADD COLUMN craf_pdf_path TEXT NOT NULL DEFAULT ''");
+          await db.execute(
+              "ALTER TABLE documents ADD COLUMN pdf_path TEXT NOT NULL DEFAULT ''");
+        }
       },
     );
     return _db!;
@@ -171,6 +188,16 @@ class DatabaseHelper {
   Future<int> insertWeapon(Weapon weapon) async {
     final db = await database;
     return db.insert('weapons', weapon.toMap());
+  }
+
+  Future<int> updateWeapon(Weapon weapon) async {
+    final db = await database;
+    return db.update(
+      'weapons',
+      weapon.toMap(),
+      where: 'id = ?',
+      whereArgs: [weapon.id],
+    );
   }
 
   Future<int> deleteWeapon(int id) async {

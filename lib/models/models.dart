@@ -9,6 +9,7 @@ class ShooterProfile {
   final String crNumber;
   final String phone;
   final String gender; // Masculino | Feminino | Outro
+  final String photoPath;
 
   const ShooterProfile({
     this.id,
@@ -19,6 +20,7 @@ class ShooterProfile {
     this.crNumber = '',
     this.phone = '',
     this.gender = 'Masculino',
+    this.photoPath = '',
   });
 
   Map<String, dynamic> toMap() => {
@@ -30,6 +32,7 @@ class ShooterProfile {
         'cr_number': crNumber,
         'phone': phone,
         'gender': gender,
+        'photo_path': photoPath,
       };
 
   factory ShooterProfile.fromMap(Map<String, dynamic> map) => ShooterProfile(
@@ -41,6 +44,7 @@ class ShooterProfile {
         crNumber: map['cr_number'] as String? ?? '',
         phone: map['phone'] as String? ?? '',
         gender: map['gender'] as String? ?? 'Masculino',
+        photoPath: map['photo_path'] as String? ?? '',
       );
 }
 
@@ -50,6 +54,7 @@ class ClubEntity {
   final String cityState;
   final String crOrCnpj;
   final String membershipNumber;
+  final String logoPath;
 
   const ClubEntity({
     this.id,
@@ -57,6 +62,7 @@ class ClubEntity {
     required this.cityState,
     this.crOrCnpj = '',
     this.membershipNumber = '',
+    this.logoPath = '',
   });
 
   Map<String, dynamic> toMap() => {
@@ -65,6 +71,7 @@ class ClubEntity {
         'city_state': cityState,
         'cr_or_cnpj': crOrCnpj,
         'membership_number': membershipNumber,
+        'logo_path': logoPath,
       };
 
   factory ClubEntity.fromMap(Map<String, dynamic> map) => ClubEntity(
@@ -73,6 +80,7 @@ class ClubEntity {
         cityState: map['city_state'] as String,
         crOrCnpj: map['cr_or_cnpj'] as String? ?? '',
         membershipNumber: map['membership_number'] as String? ?? '',
+        logoPath: map['logo_path'] as String? ?? '',
       );
 }
 
@@ -90,6 +98,8 @@ class Weapon {
   final String collectionCategory;
   final String docStatus;
   final bool isClubWeapon;
+  final String imagePath;
+  final String crafPdfPath;
 
   const Weapon({
     this.id,
@@ -105,6 +115,8 @@ class Weapon {
     required this.collectionCategory,
     required this.docStatus,
     this.isClubWeapon = false,
+    this.imagePath = '',
+    this.crafPdfPath = '',
   });
 
   String get displayName => '$type $brand $model';
@@ -123,6 +135,8 @@ class Weapon {
         'collection_category': collectionCategory,
         'doc_status': docStatus,
         'is_club_weapon': isClubWeapon ? 1 : 0,
+        'image_path': imagePath,
+        'craf_pdf_path': crafPdfPath,
       };
 
   factory Weapon.fromMap(Map<String, dynamic> map) => Weapon(
@@ -139,6 +153,8 @@ class Weapon {
         collectionCategory: map['collection_category'] as String,
         docStatus: map['doc_status'] as String,
         isClubWeapon: (map['is_club_weapon'] as int? ?? 0) == 1,
+        imagePath: map['image_path'] as String? ?? '',
+        crafPdfPath: map['craf_pdf_path'] as String? ?? '',
       );
 }
 
@@ -150,6 +166,7 @@ class ShooterDocument {
   final DateTime? issueDate;
   final DateTime? expirationDate;
   final String notes;
+  final String pdfPath;
 
   const ShooterDocument({
     this.id,
@@ -159,6 +176,7 @@ class ShooterDocument {
     this.issueDate,
     this.expirationDate,
     this.notes = '',
+    this.pdfPath = '',
   });
 
   DocumentValidityStatus get validityStatus {
@@ -196,6 +214,7 @@ class ShooterDocument {
         'issue_date': issueDate?.toIso8601String(),
         'expiration_date': expirationDate?.toIso8601String(),
         'notes': notes,
+        'pdf_path': pdfPath,
       };
 
   factory ShooterDocument.fromMap(Map<String, dynamic> map) => ShooterDocument(
@@ -210,6 +229,7 @@ class ShooterDocument {
             ? DateTime.tryParse(map['expiration_date'] as String)
             : null,
         notes: map['notes'] as String? ?? '',
+        pdfPath: map['pdf_path'] as String? ?? '',
       );
 }
 

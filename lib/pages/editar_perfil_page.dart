@@ -1,4 +1,7 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:intl/intl.dart';
 
 import '../data/database_helper.dart';
@@ -22,6 +25,7 @@ class _EditarPerfilPageState extends State<EditarPerfilPage> {
   late final TextEditingController _birthCtrl;
   late final TextEditingController _phoneCtrl;
   late String _gender;
+  late String _photoPath;
   bool _saving = false;
 
   @override
@@ -35,6 +39,47 @@ class _EditarPerfilPageState extends State<EditarPerfilPage> {
     _birthCtrl = TextEditingController(text: p?.birthDate ?? '');
     _phoneCtrl = TextEditingController(text: p?.phone ?? '');
     _gender = p?.gender ?? 'Masculino';
+    _photoPath = p?.photoPath ?? '';
+  }
+
+  Future<void> _pickPhoto(ImageSource source) async {
+    final picked = await ImagePicker().pickImage(
+      source: source,
+      imageQuality: 80,
+      maxWidth: 800,
+    );
+    if (picked != null && mounted) {
+      setState(() => _photoPath = picked.path);
+    }
+  }
+
+  void _showPhotoOptions() {
+    showModalBottomSheet<void>(
+      context: context,
+      builder: (ctx) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            ListTile(
+              leading: const Icon(Icons.photo_camera_rounded),
+              title: const Text('Tirar foto com a Câmera'),
+              onTap: () {
+                Navigator.pop(ctx);
+                _pickPhoto(ImageSource.camera);
+              },
+            ),
+            ListTile(
+              leading: const Icon(Icons.photo_library_rounded),
+              title: const Text('Escolher da Galeria'),
+              onTap: () {
+                Navigator.pop(ctx);
+                _pickPhoto(ImageSource.gallery);
+              },
+            ),
+          ],
+        ),
+      ),
+    );
   }
 
   @override
@@ -79,6 +124,7 @@ class _EditarPerfilPageState extends State<EditarPerfilPage> {
         crNumber: _crCtrl.text.trim(),
         phone: _phoneCtrl.text.trim(),
         gender: _gender,
+        photoPath: _photoPath,
       ),
     );
     if (!mounted) return;
@@ -99,13 +145,40 @@ class _EditarPerfilPageState extends State<EditarPerfilPage> {
         padding: const EdgeInsets.all(16),
         children: [
           Center(
-            child: CircleAvatar(
-              radius: 40,
-              backgroundColor: AppTheme.amberGold.withValues(alpha: 0.2),
-              child: const Icon(
-                Icons.person_rounded,
-                size: 42,
-                color: AppTheme.amberGold,
+            child: GestureDetector(
+              onTap: _showPhotoOptions,
+              child: Stack(
+                children: [
+                  CircleAvatar(
+                    radius: 44,
+                    backgroundColor: AppTheme.amberGold.withValues(alpha: 0.2),
+                    backgroundImage: _photoPath.isNotEmpty &&
+                            File(_photoPath).existsSync()
+                        ? FileImage(File(_photoPath))
+                        : null,
+                    child: _photoPath.isEmpty ||
+                            !File(_photoPath).existsSync()
+                        ? const Icon(
+                            Icons.person_rounded,
+                            size: 44,
+                            color: AppTheme.amberGold,
+                          )
+                        : null,
+                  ),
+                  Positioned(
+                    right: 0,
+                    bottom: 0,
+                    child: CircleAvatar(
+                      radius: 15,
+                      backgroundColor: AppTheme.amberGold,
+                      child: const Icon(
+                        Icons.camera_alt_rounded,
+                        size: 16,
+                        color: AppTheme.navyDeep,
+                      ),
+                    ),
+                  ),
+                ],
               ),
             ),
           ),

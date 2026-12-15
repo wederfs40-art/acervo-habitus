@@ -1,4 +1,9 @@
+import 'dart:io';
+
+import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
+import 'package:image_picker/image_picker.dart';
+import 'package:path/path.dart' as p;
 
 import '../data/database_helper.dart';
 import '../models/models.dart';
@@ -33,19 +38,22 @@ class _AcervoPageState extends State<AcervoPage> {
     });
   }
 
-  Future<void> _showAddModal() async {
-    final brandCtrl = TextEditingController();
-    final modelCtrl = TextEditingController();
-    final caliberCtrl = TextEditingController();
-    final serialCtrl = TextEditingController();
-    final sigmaCtrl = TextEditingController();
-    String type = 'Pistola';
-    String sizeCategory = 'Curta';
-    String boreType = 'Raiada';
-    String usageControl = 'Permitido';
-    String category = 'Tiro Desportivo';
-    String docStatus = 'Regular';
-    bool isClub = false;
+  Future<void> _showWeaponModal({Weapon? existing}) async {
+    final brandCtrl = TextEditingController(text: existing?.brand ?? '');
+    final modelCtrl = TextEditingController(text: existing?.model ?? '');
+    final caliberCtrl = TextEditingController(text: existing?.caliber ?? '');
+    final serialCtrl =
+        TextEditingController(text: existing?.serialNumber ?? '');
+    final sigmaCtrl = TextEditingController(text: existing?.sigmaSinarm ?? '');
+    String type = existing?.type ?? 'Pistola';
+    String sizeCategory = existing?.sizeCategory ?? 'Curta';
+    String boreType = existing?.boreType ?? 'Raiada';
+    String usageControl = existing?.usageControl ?? 'Permitido';
+    String category = existing?.collectionCategory ?? 'Tiro Desportivo';
+    String docStatus = existing?.docStatus ?? 'Regular';
+    bool isClub = existing?.isClubWeapon ?? false;
+    String imagePath = existing?.imagePath ?? '';
+    String crafPdfPath = existing?.crafPdfPath ?? '';
 
     final saved = await showModalBottomSheet<bool>(
       context: context,
@@ -65,7 +73,7 @@ class _AcervoPageState extends State<AcervoPage> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Text(
-                  'Nova Arma no Acervo',
+                  existing == null ? 'Nova Arma no Acervo' : 'Editar Arma',
                   style: Theme.of(ctx).textTheme.titleLarge?.copyWith(
                         fontWeight: FontWeight.w700,
                       ),
@@ -247,7 +255,52 @@ class _AcervoPageState extends State<AcervoPage> {
                   value: isClub,
                   onChanged: (v) => setModalState(() => isClub = v),
                 ),
-                const SizedBox(height: 12),
+                Row(
+                  children: [
+                    Expanded(
+                      child: OutlinedButton.icon(
+                        onPressed: () async {
+                          final picked = await ImagePicker().pickImage(
+                            source: ImageSource.gallery,
+                            imageQuality: 80,
+                            maxWidth: 1000,
+                          );
+                          if (picked != null) {
+                            setModalState(() => imagePath = picked.path);
+                          }
+                        },
+                        icon: const Icon(Icons.photo_rounded),
+                        label: Text(
+                          imagePath.isEmpty ? 'Foto da Arma' : 'Foto anexada',
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: OutlinedButton.icon(
+                        onPressed: () async {
+                          final res = await FilePicker.platform.pickFiles(
+                            type: FileType.custom,
+                            allowedExtensions: ['pdf'],
+                          );
+                          if (res != null && res.files.single.path != null) {
+                            setModalState(
+                                () => crafPdfPath = res.files.single.path!);
+                          }
+                        },
+                        icon: const Icon(Icons.picture_as_pdf_rounded),
+                        label: Text(
+                          crafPdfPath.isEmpty
+                              ? 'CRAF (PDF)'
+                              : p.basename(crafPdfPath),
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 14),
                 FilledButton.icon(
                   onPressed: () async {
                     if (brandCtrl.text.trim().isEmpty ||
@@ -255,26 +308,32 @@ class _AcervoPageState extends State<AcervoPage> {
                         caliberCtrl.text.trim().isEmpty) {
                       return;
                     }
-                    await _db.insertWeapon(
-                      Weapon(
-                        brand: brandCtrl.text.trim(),
-                        model: modelCtrl.text.trim(),
-                        type: type,
-                        caliber: caliberCtrl.text.trim(),
-                        sizeCategory: sizeCategory,
-                        boreType: boreType,
-                        usageControl: usageControl,
-                        serialNumber: serialCtrl.text.trim(),
-                        sigmaSinarm: sigmaCtrl.text.trim(),
-                        collectionCategory: category,
-                        docStatus: docStatus,
-                        isClubWeapon: isClub,
-                      ),
+                    final weapon = Weapon(
+                      id: existing?.id,
+                      brand: brandCtrl.text.trim(),
+                      model: modelCtrl.text.trim(),
+                      type: type,
+                      caliber: caliberCtrl.text.trim(),
+                      sizeCategory: sizeCategory,
+                      boreType: boreType,
+                      usageControl: usageControl,
+                      serialNumber: serialCtrl.text.trim(),
+                      sigmaSinarm: sigmaCtrl.text.trim(),
+                      collectionCategory: category,
+                      docStatus: docStatus,
+                      isClubWeapon: isClub,
+                      imagePath: imagePath,
+                      crafPdfPath: crafPdfPath,
                     );
+                    if (existing == null) {
+                      await _db.insertWeapon(weapon);
+                    } else {
+                      await _db.updateWeapon(weapon);
+                    }
                     if (ctx.mounted) Navigator.pop(ctx, true);
                   },
                   icon: const Icon(Icons.save_rounded),
-                  label: const Text('Salvar Arma'),
+                  label: Text(existing == null ? 'Salvar Arma' : 'Atualizar'),
                 ),
               ],
             ),
@@ -302,7 +361,7 @@ class _AcervoPageState extends State<AcervoPage> {
         ),
       ),
       floatingActionButton: FloatingActionButton.extended(
-        onPressed: _showAddModal,
+        onPressed: () => _showWeaponModal(),
         icon: const Icon(Icons.add_rounded),
         label: const Text('Adicionar Arma'),
       ),
@@ -332,18 +391,26 @@ class _AcervoPageState extends State<AcervoPage> {
                         itemCount: filtered.length,
                         itemBuilder: (context, index) {
                           final w = filtered[index];
+                          final hasImage = w.imagePath.isNotEmpty &&
+                              File(w.imagePath).existsSync();
                           return Card(
                             margin: const EdgeInsets.only(bottom: 10),
                             child: ListTile(
+                              onTap: () => _showWeaponModal(existing: w),
                               leading: CircleAvatar(
                                 backgroundColor:
                                     AppTheme.amberGold.withValues(alpha: 0.2),
-                                child: Icon(
-                                  w.isClubWeapon
-                                      ? Icons.groups_rounded
-                                      : Icons.shield_rounded,
-                                  color: AppTheme.amberGold,
-                                ),
+                                backgroundImage: hasImage
+                                    ? FileImage(File(w.imagePath))
+                                    : null,
+                                child: !hasImage
+                                    ? Icon(
+                                        w.isClubWeapon
+                                            ? Icons.groups_rounded
+                                            : Icons.shield_rounded,
+                                        color: AppTheme.amberGold,
+                                      )
+                                    : null,
                               ),
                               title: Text(
                                 '${w.displayName} • ${w.caliber}',
@@ -352,17 +419,31 @@ class _AcervoPageState extends State<AcervoPage> {
                               ),
                               subtitle: Text(
                                 '${w.sizeCategory} | ${w.boreType} | ${w.usageControl}\n'
-                                'Sigma: ${w.sigmaSinarm.isEmpty ? '-' : w.sigmaSinarm} • Série: ${w.serialNumber.isEmpty ? '-' : w.serialNumber}',
+                                'Sigma: ${w.sigmaSinarm.isEmpty ? '-' : w.sigmaSinarm} • Série: ${w.serialNumber.isEmpty ? '-' : w.serialNumber}'
+                                '${w.crafPdfPath.isNotEmpty ? ' • CRAF PDF' : ''}',
                               ),
                               isThreeLine: true,
-                              trailing: IconButton(
-                                icon: const Icon(Icons.delete_outline_rounded),
-                                onPressed: () async {
-                                  if (w.id != null) {
-                                    await _db.deleteWeapon(w.id!);
-                                    _load();
-                                  }
-                                },
+                              trailing: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  IconButton(
+                                    tooltip: 'Editar',
+                                    icon: const Icon(Icons.edit_rounded),
+                                    onPressed: () =>
+                                        _showWeaponModal(existing: w),
+                                  ),
+                                  IconButton(
+                                    tooltip: 'Excluir',
+                                    icon:
+                                        const Icon(Icons.delete_outline_rounded),
+                                    onPressed: () async {
+                                      if (w.id != null) {
+                                        await _db.deleteWeapon(w.id!);
+                                        _load();
+                                      }
+                                    },
+                                  ),
+                                ],
                               ),
                             ),
                           );

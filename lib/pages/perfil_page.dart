@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 
 import '../data/database_helper.dart';
@@ -82,10 +84,17 @@ class _PerfilPageState extends State<PerfilPage> {
                     leading: CircleAvatar(
                       backgroundColor:
                           AppTheme.amberGold.withValues(alpha: 0.2),
-                      child: const Icon(
-                        Icons.person_rounded,
-                        color: AppTheme.amberGold,
-                      ),
+                      backgroundImage: (_profile?.photoPath.isNotEmpty == true &&
+                              File(_profile!.photoPath).existsSync())
+                          ? FileImage(File(_profile!.photoPath))
+                          : null,
+                      child: (_profile?.photoPath.isEmpty != false ||
+                              !File(_profile!.photoPath).existsSync())
+                          ? const Icon(
+                              Icons.person_rounded,
+                              color: AppTheme.amberGold,
+                            )
+                          : null,
                     ),
                     title: Text(
                       _profile?.fullName ?? 'Atirador',

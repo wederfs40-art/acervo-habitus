@@ -1,5 +1,7 @@
+import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
+import 'package:path/path.dart' as p;
 
 import '../data/database_helper.dart';
 import '../models/models.dart';
@@ -38,6 +40,7 @@ class _DocumentosPageState extends State<DocumentosPage> {
     final numberCtrl = TextEditingController();
     String type = 'CR';
     DateTime? expirationDate;
+    String pdfPath = '';
 
     final saved = await showModalBottomSheet<bool>(
       context: context,
@@ -122,6 +125,24 @@ class _DocumentosPageState extends State<DocumentosPage> {
                         : 'Vencimento: ${DateFormat('dd/MM/yyyy').format(expirationDate!)}',
                   ),
                 ),
+                OutlinedButton.icon(
+                  onPressed: () async {
+                    final res = await FilePicker.platform.pickFiles(
+                      type: FileType.custom,
+                      allowedExtensions: ['pdf'],
+                    );
+                    if (res != null && res.files.single.path != null) {
+                      setModalState(() => pdfPath = res.files.single.path!);
+                    }
+                  },
+                  icon: const Icon(Icons.picture_as_pdf_rounded),
+                  label: Text(
+                    pdfPath.isEmpty
+                        ? 'Anexar Documento (PDF)'
+                        : 'PDF: ${p.basename(pdfPath)}',
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
                 const SizedBox(height: 14),
                 FilledButton.icon(
                   onPressed: () async {
@@ -133,6 +154,7 @@ class _DocumentosPageState extends State<DocumentosPage> {
                         number: numberCtrl.text.trim(),
                         issueDate: DateTime.now(),
                         expirationDate: expirationDate,
+                        pdfPath: pdfPath,
                       ),
                     );
                     if (ctx.mounted) Navigator.pop(ctx, true);
@@ -208,6 +230,7 @@ class _DocumentosPageState extends State<DocumentosPage> {
                         ),
                         subtitle: Text(
                           '${d.type}${d.number.isNotEmpty ? ' • Nº ${d.number}' : ''}'
+                          '${d.pdfPath.isNotEmpty ? ' • PDF anexado' : ''}'
                           '${d.expirationDate != null ? '\nVence: ${DateFormat('dd/MM/yyyy').format(d.expirationDate!)}' : ''}',
                         ),
                         isThreeLine: d.expirationDate != null,
