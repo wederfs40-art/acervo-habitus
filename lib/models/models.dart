@@ -1,11 +1,78 @@
 enum DocumentValidityStatus { valid, expiringSoon, expired, pending }
 
+class ShooterProfile {
+  final int? id;
+  final String fullName;
+  final String cpf;
+  final String birthDate;
+  final String crNumber;
+
+  const ShooterProfile({
+    this.id,
+    required this.fullName,
+    required this.cpf,
+    required this.birthDate,
+    this.crNumber = '',
+  });
+
+  Map<String, dynamic> toMap() => {
+        'id': id,
+        'full_name': fullName,
+        'cpf': cpf,
+        'birth_date': birthDate,
+        'cr_number': crNumber,
+      };
+
+  factory ShooterProfile.fromMap(Map<String, dynamic> map) => ShooterProfile(
+        id: map['id'] as int?,
+        fullName: map['full_name'] as String,
+        cpf: map['cpf'] as String,
+        birthDate: map['birth_date'] as String,
+        crNumber: map['cr_number'] as String? ?? '',
+      );
+}
+
+class ClubEntity {
+  final int? id;
+  final String name;
+  final String cityState;
+  final String crOrCnpj;
+  final String membershipNumber;
+
+  const ClubEntity({
+    this.id,
+    required this.name,
+    required this.cityState,
+    this.crOrCnpj = '',
+    this.membershipNumber = '',
+  });
+
+  Map<String, dynamic> toMap() => {
+        'id': id,
+        'name': name,
+        'city_state': cityState,
+        'cr_or_cnpj': crOrCnpj,
+        'membership_number': membershipNumber,
+      };
+
+  factory ClubEntity.fromMap(Map<String, dynamic> map) => ClubEntity(
+        id: map['id'] as int?,
+        name: map['name'] as String,
+        cityState: map['city_state'] as String,
+        crOrCnpj: map['cr_or_cnpj'] as String? ?? '',
+        membershipNumber: map['membership_number'] as String? ?? '',
+      );
+}
+
 class Weapon {
   final int? id;
   final String brand;
   final String model;
   final String type;
   final String caliber;
+  final String sizeCategory; // Curta | Longa
+  final String boreType; // Raiada | Lisa
+  final String usageControl; // Permitido | Restrito
   final String serialNumber;
   final String sigmaSinarm;
   final String collectionCategory;
@@ -18,6 +85,9 @@ class Weapon {
     required this.model,
     required this.type,
     required this.caliber,
+    this.sizeCategory = 'Curta',
+    this.boreType = 'Raiada',
+    this.usageControl = 'Permitido',
     required this.serialNumber,
     required this.sigmaSinarm,
     required this.collectionCategory,
@@ -25,7 +95,7 @@ class Weapon {
     this.isClubWeapon = false,
   });
 
-  String get displayName => '$brand $model';
+  String get displayName => '$type $brand $model';
 
   Map<String, dynamic> toMap() => {
         'id': id,
@@ -33,6 +103,9 @@ class Weapon {
         'model': model,
         'type': type,
         'caliber': caliber,
+        'size_category': sizeCategory,
+        'bore_type': boreType,
+        'usage_control': usageControl,
         'serial_number': serialNumber,
         'sigma_sinarm': sigmaSinarm,
         'collection_category': collectionCategory,
@@ -46,6 +119,9 @@ class Weapon {
         model: map['model'] as String,
         type: map['type'] as String,
         caliber: map['caliber'] as String,
+        sizeCategory: map['size_category'] as String? ?? 'Curta',
+        boreType: map['bore_type'] as String? ?? 'Raiada',
+        usageControl: map['usage_control'] as String? ?? 'Permitido',
         serialNumber: map['serial_number'] as String,
         sigmaSinarm: map['sigma_sinarm'] as String,
         collectionCategory: map['collection_category'] as String,
@@ -129,22 +205,26 @@ class HabitualityRecord {
   final int? id;
   final DateTime dateTime;
   final String clubName;
+  final String locationLabel;
   final int? weaponId;
   final String weaponName;
   final String caliber;
   final int ammoCount;
-  final String modality;
+  final String modality; // Treino | Estadual | Nacional
+  final bool isClubWeapon;
   final String notes;
 
   const HabitualityRecord({
     this.id,
     required this.dateTime,
     required this.clubName,
+    this.locationLabel = '',
     this.weaponId,
     required this.weaponName,
     required this.caliber,
     required this.ammoCount,
     required this.modality,
+    this.isClubWeapon = false,
     this.notes = '',
   });
 
@@ -152,11 +232,13 @@ class HabitualityRecord {
         'id': id,
         'date_time': dateTime.toIso8601String(),
         'club_name': clubName,
+        'location_label': locationLabel,
         'weapon_id': weaponId,
         'weapon_name': weaponName,
         'caliber': caliber,
         'ammo_count': ammoCount,
         'modality': modality,
+        'is_club_weapon': isClubWeapon ? 1 : 0,
         'notes': notes,
       };
 
@@ -165,11 +247,13 @@ class HabitualityRecord {
         id: map['id'] as int?,
         dateTime: DateTime.parse(map['date_time'] as String),
         clubName: map['club_name'] as String,
+        locationLabel: map['location_label'] as String? ?? '',
         weaponId: map['weapon_id'] as int?,
         weaponName: map['weapon_name'] as String,
         caliber: map['caliber'] as String,
         ammoCount: map['ammo_count'] as int,
         modality: map['modality'] as String,
+        isClubWeapon: (map['is_club_weapon'] as int? ?? 0) == 1,
         notes: map['notes'] as String? ?? '',
       );
 }

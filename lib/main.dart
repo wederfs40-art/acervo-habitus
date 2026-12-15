@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:intl/date_symbol_data_local.dart';
 
+import 'data/database_helper.dart';
 import 'pages/acervo_page.dart';
 import 'pages/documentos_page.dart';
+import 'pages/onboarding_page.dart';
 import 'pages/resumo_page.dart';
 import 'pages/treinos_page.dart';
 import 'theme/app_theme.dart';
@@ -24,8 +26,50 @@ class AcervoHabitusApp extends StatelessWidget {
       theme: AppTheme.light(),
       darkTheme: AppTheme.dark(),
       themeMode: ThemeMode.system,
-      home: const AppShell(),
+      home: const _RootGate(),
     );
+  }
+}
+
+class _RootGate extends StatefulWidget {
+  const _RootGate();
+
+  @override
+  State<_RootGate> createState() => _RootGateState();
+}
+
+class _RootGateState extends State<_RootGate> {
+  bool _checking = true;
+  bool _hasProfile = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _checkProfile();
+  }
+
+  Future<void> _checkProfile() async {
+    final profile = await DatabaseHelper.instance.getProfile();
+    if (!mounted) return;
+    setState(() {
+      _hasProfile = profile != null;
+      _checking = false;
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (_checking) {
+      return const Scaffold(
+        body: Center(child: CircularProgressIndicator()),
+      );
+    }
+    if (!_hasProfile) {
+      return OnboardingPage(
+        onCompleted: () => setState(() => _hasProfile = true),
+      );
+    }
+    return const AppShell();
   }
 }
 

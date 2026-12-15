@@ -4,6 +4,8 @@ import 'package:intl/intl.dart';
 import '../data/database_helper.dart';
 import '../models/models.dart';
 import '../theme/app_theme.dart';
+import 'clubes_page.dart';
+import 'estatisticas_page.dart';
 
 class ResumoPage extends StatefulWidget {
   final ValueChanged<int> onNavigateTab;
@@ -60,6 +62,22 @@ class _ResumoPageState extends State<ResumoPage> {
         ),
         actions: [
           IconButton(
+            tooltip: 'Estatísticas',
+            icon: const Icon(Icons.bar_chart_rounded),
+            onPressed: () => Navigator.push(
+              context,
+              MaterialPageRoute(builder: (_) => const EstatisticasPage()),
+            ),
+          ),
+          IconButton(
+            tooltip: 'Clubes e Entidades',
+            icon: const Icon(Icons.location_on_rounded),
+            onPressed: () => Navigator.push(
+              context,
+              MaterialPageRoute(builder: (_) => const ClubesPage()),
+            ),
+          ),
+          IconButton(
             tooltip: 'Atualizar',
             icon: const Icon(Icons.refresh_rounded),
             onPressed: _loadData,
@@ -73,11 +91,38 @@ class _ResumoPageState extends State<ResumoPage> {
               child: ListView(
                 padding: const EdgeInsets.all(16),
                 children: [
-                  // Alertas de vencimento no topo
                   _buildAlertsSection(theme, expiredDocs, expiringDocs),
                   const SizedBox(height: 16),
-
-                  // Indicadores rápidos
+                  Row(
+                    children: [
+                      Expanded(
+                        child: OutlinedButton.icon(
+                          onPressed: () => Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (_) => const EstatisticasPage(),
+                            ),
+                          ),
+                          icon: const Icon(Icons.bar_chart_rounded),
+                          label: const Text('Estatísticas'),
+                        ),
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: OutlinedButton.icon(
+                          onPressed: () => Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (_) => const ClubesPage(),
+                            ),
+                          ),
+                          icon: const Icon(Icons.location_on_rounded),
+                          label: const Text('Clubes'),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 16),
                   Text(
                     'Visão Geral',
                     style: theme.textTheme.titleMedium?.copyWith(
@@ -116,13 +161,16 @@ class _ResumoPageState extends State<ResumoPage> {
                         label: 'Disparos Totais',
                         value: '$totalShots',
                         accent: AppTheme.amberGold,
-                        onTap: () => widget.onNavigateTab(3),
+                        onTap: () => Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (_) => const EstatisticasPage(),
+                          ),
+                        ),
                       ),
                     ],
                   ),
                   const SizedBox(height: 20),
-
-                  // Últimos registros de habitualidade
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [

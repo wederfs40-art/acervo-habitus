@@ -40,6 +40,9 @@ class _AcervoPageState extends State<AcervoPage> {
     final serialCtrl = TextEditingController();
     final sigmaCtrl = TextEditingController();
     String type = 'Pistola';
+    String sizeCategory = 'Curta';
+    String boreType = 'Raiada';
+    String usageControl = 'Permitido';
     String category = 'Tiro Desportivo';
     String docStatus = 'Regular';
     bool isClub = false;
@@ -79,7 +82,7 @@ class _AcervoPageState extends State<AcervoPage> {
                 TextField(
                   controller: modelCtrl,
                   decoration: const InputDecoration(
-                    labelText: 'Modelo (ex: G2C, G17)',
+                    labelText: 'Modelo (ex: TS9, G17 Gen5)',
                     border: OutlineInputBorder(),
                   ),
                 ),
@@ -90,7 +93,7 @@ class _AcervoPageState extends State<AcervoPage> {
                       child: TextField(
                         controller: caliberCtrl,
                         decoration: const InputDecoration(
-                          labelText: 'Calibre (ex: 9mm)',
+                          labelText: 'Calibre (ex: 9x19 mm)',
                           border: OutlineInputBorder(),
                         ),
                       ),
@@ -125,6 +128,63 @@ class _AcervoPageState extends State<AcervoPage> {
                 Row(
                   children: [
                     Expanded(
+                      child: DropdownButtonFormField<String>(
+                        initialValue: sizeCategory,
+                        decoration: const InputDecoration(
+                          labelText: 'Porte',
+                          border: OutlineInputBorder(),
+                        ),
+                        items: const [
+                          DropdownMenuItem(
+                              value: 'Curta', child: Text('Curta')),
+                          DropdownMenuItem(
+                              value: 'Longa', child: Text('Longa')),
+                        ],
+                        onChanged: (v) =>
+                            setModalState(() => sizeCategory = v ?? 'Curta'),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: DropdownButtonFormField<String>(
+                        initialValue: boreType,
+                        decoration: const InputDecoration(
+                          labelText: 'Alma',
+                          border: OutlineInputBorder(),
+                        ),
+                        items: const [
+                          DropdownMenuItem(
+                              value: 'Raiada', child: Text('Raiada')),
+                          DropdownMenuItem(value: 'Lisa', child: Text('Lisa')),
+                        ],
+                        onChanged: (v) =>
+                            setModalState(() => boreType = v ?? 'Raiada'),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: DropdownButtonFormField<String>(
+                        initialValue: usageControl,
+                        decoration: const InputDecoration(
+                          labelText: 'Uso',
+                          border: OutlineInputBorder(),
+                        ),
+                        items: const [
+                          DropdownMenuItem(
+                              value: 'Permitido', child: Text('Permitido')),
+                          DropdownMenuItem(
+                              value: 'Restrito', child: Text('Restrito')),
+                        ],
+                        onChanged: (v) => setModalState(
+                            () => usageControl = v ?? 'Permitido'),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 10),
+                Row(
+                  children: [
+                    Expanded(
                       child: TextField(
                         controller: serialCtrl,
                         decoration: const InputDecoration(
@@ -138,7 +198,7 @@ class _AcervoPageState extends State<AcervoPage> {
                       child: TextField(
                         controller: sigmaCtrl,
                         decoration: const InputDecoration(
-                          labelText: 'SIGMA / SINARM',
+                          labelText: 'Sigma / SINARM',
                           border: OutlineInputBorder(),
                         ),
                       ),
@@ -201,6 +261,9 @@ class _AcervoPageState extends State<AcervoPage> {
                         model: modelCtrl.text.trim(),
                         type: type,
                         caliber: caliberCtrl.text.trim(),
+                        sizeCategory: sizeCategory,
+                        boreType: boreType,
+                        usageControl: usageControl,
                         serialNumber: serialCtrl.text.trim(),
                         sigmaSinarm: sigmaCtrl.text.trim(),
                         collectionCategory: category,
@@ -288,7 +351,8 @@ class _AcervoPageState extends State<AcervoPage> {
                                     fontWeight: FontWeight.w700),
                               ),
                               subtitle: Text(
-                                '${w.type} • ${w.collectionCategory}\nStatus: ${w.docStatus}',
+                                '${w.sizeCategory} | ${w.boreType} | ${w.usageControl}\n'
+                                'Sigma: ${w.sigmaSinarm.isEmpty ? '-' : w.sigmaSinarm} • Série: ${w.serialNumber.isEmpty ? '-' : w.serialNumber}',
                               ),
                               isThreeLine: true,
                               trailing: IconButton(

@@ -4,6 +4,7 @@ import 'package:intl/intl.dart';
 import '../data/database_helper.dart';
 import '../models/models.dart';
 import '../theme/app_theme.dart';
+import 'estatisticas_page.dart';
 
 class TreinosPage extends StatefulWidget {
   const TreinosPage({super.key});
@@ -35,10 +36,12 @@ class _TreinosPageState extends State<TreinosPage> {
 
   Future<void> _showAddModal() async {
     final clubCtrl = TextEditingController();
+    final locationCtrl = TextEditingController();
     final weaponCtrl = TextEditingController();
     final caliberCtrl = TextEditingController();
     final ammoCtrl = TextEditingController(text: '50');
     String modality = 'Treino';
+    bool isClubWeapon = false;
     DateTime selectedDate = DateTime.now();
 
     final saved = await showModalBottomSheet<bool>(
@@ -69,6 +72,15 @@ class _TreinosPageState extends State<TreinosPage> {
                   controller: clubCtrl,
                   decoration: const InputDecoration(
                     labelText: 'Clube de Tiro',
+                    border: OutlineInputBorder(),
+                  ),
+                ),
+                const SizedBox(height: 10),
+                TextField(
+                  controller: locationCtrl,
+                  decoration: const InputDecoration(
+                    labelText: 'Localização / Cidade (opcional)',
+                    prefixIcon: Icon(Icons.location_on_rounded),
                     border: OutlineInputBorder(),
                   ),
                 ),
@@ -109,19 +121,25 @@ class _TreinosPageState extends State<TreinosPage> {
                 DropdownButtonFormField<String>(
                   initialValue: modality,
                   decoration: const InputDecoration(
-                    labelText: 'Tipo',
+                    labelText: 'Modalidade',
                     border: OutlineInputBorder(),
                   ),
                   items: const [
                     DropdownMenuItem(value: 'Treino', child: Text('Treino')),
                     DropdownMenuItem(
-                        value: 'Prova / Campeonato',
-                        child: Text('Prova / Campeonato')),
+                        value: 'Estadual', child: Text('Estadual')),
+                    DropdownMenuItem(
+                        value: 'Nacional', child: Text('Nacional')),
                   ],
                   onChanged: (v) =>
                       setModalState(() => modality = v ?? 'Treino'),
                 ),
-                const SizedBox(height: 10),
+                SwitchListTile(
+                  contentPadding: EdgeInsets.zero,
+                  title: const Text('Arma do Clube'),
+                  value: isClubWeapon,
+                  onChanged: (v) => setModalState(() => isClubWeapon = v),
+                ),
                 OutlinedButton.icon(
                   onPressed: () async {
                     final picked = await showDatePicker(
@@ -152,10 +170,12 @@ class _TreinosPageState extends State<TreinosPage> {
                       HabitualityRecord(
                         dateTime: selectedDate,
                         clubName: clubCtrl.text.trim(),
+                        locationLabel: locationCtrl.text.trim(),
                         weaponName: weaponCtrl.text.trim(),
                         caliber: caliberCtrl.text.trim(),
                         ammoCount: ammo,
                         modality: modality,
+                        isClubWeapon: isClubWeapon,
                       ),
                     );
                     if (ctx.mounted) Navigator.pop(ctx, true);
@@ -187,6 +207,16 @@ class _TreinosPageState extends State<TreinosPage> {
           'Treinos & Habitualidade',
           style: TextStyle(fontWeight: FontWeight.w700),
         ),
+        actions: [
+          IconButton(
+            tooltip: 'Estatísticas',
+            icon: const Icon(Icons.bar_chart_rounded),
+            onPressed: () => Navigator.push(
+              context,
+              MaterialPageRoute(builder: (_) => const EstatisticasPage()),
+            ),
+          ),
+        ],
       ),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: _showAddModal,
@@ -259,7 +289,7 @@ class _TreinosPageState extends State<TreinosPage> {
                           style: const TextStyle(fontWeight: FontWeight.w700),
                         ),
                         subtitle: Text(
-                          '${r.modality} • ${r.clubName}\n${DateFormat('dd/MM/yyyy').format(r.dateTime)} • ${r.ammoCount} disparos',
+                          '${r.modality} • ${r.clubName}${r.locationLabel.isNotEmpty ? ' (${r.locationLabel})' : ''}\n${DateFormat('dd/MM/yyyy').format(r.dateTime)} • ${r.ammoCount} disparos',
                         ),
                         isThreeLine: true,
                         trailing: IconButton(

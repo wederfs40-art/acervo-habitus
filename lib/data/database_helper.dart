@@ -15,8 +15,28 @@ class DatabaseHelper {
     final fullPath = p.join(dbPath, 'acervo_habitus.db');
     _db = await openDatabase(
       fullPath,
-      version: 1,
+      version: 2,
       onCreate: (db, version) async {
+        await db.execute('''
+          CREATE TABLE shooter_profile (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            full_name TEXT NOT NULL,
+            cpf TEXT NOT NULL,
+            birth_date TEXT NOT NULL,
+            cr_number TEXT NOT NULL DEFAULT ''
+          )
+        ''');
+
+        await db.execute('''
+          CREATE TABLE clubs (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            name TEXT NOT NULL,
+            city_state TEXT NOT NULL,
+            cr_or_cnpj TEXT NOT NULL DEFAULT '',
+            membership_number TEXT NOT NULL DEFAULT ''
+          )
+        ''');
+
         await db.execute('''
           CREATE TABLE weapons (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -24,6 +44,9 @@ class DatabaseHelper {
             model TEXT NOT NULL,
             type TEXT NOT NULL,
             caliber TEXT NOT NULL,
+            size_category TEXT NOT NULL DEFAULT 'Curta',
+            bore_type TEXT NOT NULL DEFAULT 'Raiada',
+            usage_control TEXT NOT NULL DEFAULT 'Permitido',
             serial_number TEXT NOT NULL,
             sigma_sinarm TEXT NOT NULL,
             collection_category TEXT NOT NULL,
@@ -49,17 +72,82 @@ class DatabaseHelper {
             id INTEGER PRIMARY KEY AUTOINCREMENT,
             date_time TEXT NOT NULL,
             club_name TEXT NOT NULL,
+            location_label TEXT NOT NULL DEFAULT '',
             weapon_id INTEGER,
             weapon_name TEXT NOT NULL,
             caliber TEXT NOT NULL,
             ammo_count INTEGER NOT NULL,
             modality TEXT NOT NULL,
+            is_club_weapon INTEGER NOT NULL DEFAULT 0,
             notes TEXT NOT NULL DEFAULT ''
           )
         ''');
       },
+      onUpgrade: (db, oldVersion, newVersion) async {
+        if (oldVersion < 2) {
+          await db.execute('''
+            CREATE TABLE IF NOT EXISTS shooter_profile (
+              id INTEGER PRIMARY KEY AUTOINCREMENT,
+              full_name TEXT NOT NULL,
+              cpf TEXT NOT NULL,
+              birth_date TEXT NOT NULL,
+              cr_number TEXT NOT NULL DEFAULT ''
+            )
+          ''');
+          await db.execute('''
+            CREATE TABLE IF NOT EXISTS clubs (
+              id INTEGER PRIMARY KEY AUTOINCREMENT,
+              name TEXT NOT NULL,
+              city_state TEXT NOT NULL,
+              cr_or_cnpj TEXT NOT NULL DEFAULT '',
+              membership_number TEXT NOT NULL DEFAULT ''
+            )
+          ''');
+          await db.execute(
+              "ALTER TABLE weapons ADD COLUMN size_category TEXT NOT NULL DEFAULT 'Curta'");
+          await db.execute(
+              "ALTER TABLE weapons ADD COLUMN bore_type TEXT NOT NULL DEFAULT 'Raiada'");
+          await db.execute(
+              "ALTER TABLE weapons ADD COLUMN usage_control TEXT NOT NULL DEFAULT 'Permitido'");
+          await db.execute(
+              "ALTER TABLE habitualities ADD COLUMN location_label TEXT NOT NULL DEFAULT ''");
+          await db.execute(
+              "ALTER TABLE habitualities ADD COLUMN is_club_weapon INTEGER NOT NULL DEFAULT 0");
+        }
+      },
     );
     return _db!;
+  }
+
+  // --- Profile ---
+  Future<ShooterProfile?> getProfile() async {
+    final db = await database;
+    final rows = await db.query('shooter_profile', limit: 1);
+    if (rows.isEmpty) return null;
+    return ShooterProfile.fromMap(rows.first);
+  }
+
+  Future<int> saveProfile(ShooterProfile profile) async {
+    final db = await database;
+    await db.delete('shooter_profile');
+    return db.insert('shooter_profile', profile.toMap());
+  }
+
+  // --- Clubs ---
+  Future<List<ClubEntity>> getClubs() async {
+    final db = await database;
+    final rows = await db.query('clubs', orderBy: 'name ASC');
+    return rows.map(ClubEntity.fromMap).toList();
+  }
+
+  Future<int> insertClub(ClubEntity club) async {
+    final db = await database;
+    return db.insert('clubs', club.toMap());
+  }
+
+  Future<int> deleteClub(int id) async {
+    final db = await database;
+    return db.delete('clubs', where: 'id = ?', whereArgs: [id]);
   }
 
   // --- Weapons ---
