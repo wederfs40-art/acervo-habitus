@@ -6,6 +6,7 @@ import '../theme/app_theme.dart';
 import 'backup_relatorios_page.dart';
 import 'clubes_page.dart';
 import 'estatisticas_page.dart';
+import 'portal_pf_page.dart';
 
 class PerfilPage extends StatefulWidget {
   const PerfilPage({super.key});
@@ -194,6 +195,18 @@ class _PerfilPageState extends State<PerfilPage> {
                           context,
                           MaterialPageRoute(
                             builder: (_) => const ClubesPage(),
+                          ),
+                        ),
+                      ),
+                      const Divider(height: 1),
+                      ListTile(
+                        leading: const Icon(Icons.account_balance_rounded),
+                        title: const Text('Portal PF (gov.br)'),
+                        trailing: const Icon(Icons.chevron_right_rounded),
+                        onTap: () => Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (_) => const PortalPfPage(),
                           ),
                         ),
                       ),

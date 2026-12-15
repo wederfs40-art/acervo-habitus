@@ -7,6 +7,7 @@ import '../theme/app_theme.dart';
 import 'backup_relatorios_page.dart';
 import 'clubes_page.dart';
 import 'estatisticas_page.dart';
+import 'portal_pf_page.dart';
 
 class ResumoPage extends StatefulWidget {
   final ValueChanged<int> onNavigateTab;
@@ -132,6 +133,17 @@ class _ResumoPageState extends State<ResumoPage> {
                         ),
                       ),
                     ],
+                  ),
+                  const SizedBox(height: 10),
+                  FilledButton.tonalIcon(
+                    onPressed: () => Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) => const PortalPfPage(),
+                      ),
+                    ),
+                    icon: const Icon(Icons.account_balance_rounded),
+                    label: const Text('Consultar Processos no Portal PF (gov.br)'),
                   ),
                   const SizedBox(height: 16),
                   Text(
