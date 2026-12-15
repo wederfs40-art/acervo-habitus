@@ -1,0 +1,281 @@
+import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
+
+import '../data/database_helper.dart';
+import '../models/models.dart';
+import '../theme/app_theme.dart';
+
+class TreinosPage extends StatefulWidget {
+  const TreinosPage({super.key});
+
+  @override
+  State<TreinosPage> createState() => _TreinosPageState();
+}
+
+class _TreinosPageState extends State<TreinosPage> {
+  final _db = DatabaseHelper.instance;
+  List<HabitualityRecord> _records = [];
+  bool _loading = true;
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  Future<void> _load() async {
+    setState(() => _loading = true);
+    final items = await _db.getHabitualities();
+    if (!mounted) return;
+    setState(() {
+      _records = items;
+      _loading = false;
+    });
+  }
+
+  Future<void> _showAddModal() async {
+    final clubCtrl = TextEditingController();
+    final weaponCtrl = TextEditingController();
+    final caliberCtrl = TextEditingController();
+    final ammoCtrl = TextEditingController(text: '50');
+    String modality = 'Treino';
+    DateTime selectedDate = DateTime.now();
+
+    final saved = await showModalBottomSheet<bool>(
+      context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setModalState) => Padding(
+          padding: EdgeInsets.only(
+            left: 20,
+            right: 20,
+            top: 20,
+            bottom: MediaQuery.of(ctx).viewInsets.bottom + 20,
+          ),
+          child: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text(
+                  'Registrar Habitualidade',
+                  style: Theme.of(ctx).textTheme.titleLarge?.copyWith(
+                        fontWeight: FontWeight.w700,
+                      ),
+                ),
+                const SizedBox(height: 14),
+                TextField(
+                  controller: clubCtrl,
+                  decoration: const InputDecoration(
+                    labelText: 'Clube de Tiro',
+                    border: OutlineInputBorder(),
+                  ),
+                ),
+                const SizedBox(height: 10),
+                TextField(
+                  controller: weaponCtrl,
+                  decoration: const InputDecoration(
+                    labelText: 'Arma Utilizada',
+                    border: OutlineInputBorder(),
+                  ),
+                ),
+                const SizedBox(height: 10),
+                Row(
+                  children: [
+                    Expanded(
+                      child: TextField(
+                        controller: caliberCtrl,
+                        decoration: const InputDecoration(
+                          labelText: 'Calibre',
+                          border: OutlineInputBorder(),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: TextField(
+                        controller: ammoCtrl,
+                        keyboardType: TextInputType.number,
+                        decoration: const InputDecoration(
+                          labelText: 'Disparos',
+                          border: OutlineInputBorder(),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 10),
+                DropdownButtonFormField<String>(
+                  initialValue: modality,
+                  decoration: const InputDecoration(
+                    labelText: 'Tipo',
+                    border: OutlineInputBorder(),
+                  ),
+                  items: const [
+                    DropdownMenuItem(value: 'Treino', child: Text('Treino')),
+                    DropdownMenuItem(
+                        value: 'Prova / Campeonato',
+                        child: Text('Prova / Campeonato')),
+                  ],
+                  onChanged: (v) =>
+                      setModalState(() => modality = v ?? 'Treino'),
+                ),
+                const SizedBox(height: 10),
+                OutlinedButton.icon(
+                  onPressed: () async {
+                    final picked = await showDatePicker(
+                      context: ctx,
+                      initialDate: selectedDate,
+                      firstDate: DateTime(2015),
+                      lastDate: DateTime.now().add(const Duration(days: 1)),
+                    );
+                    if (picked != null) {
+                      setModalState(() => selectedDate = picked);
+                    }
+                  },
+                  icon: const Icon(Icons.calendar_today_rounded),
+                  label: Text(
+                    'Data: ${DateFormat('dd/MM/yyyy').format(selectedDate)}',
+                  ),
+                ),
+                const SizedBox(height: 14),
+                FilledButton.icon(
+                  onPressed: () async {
+                    if (clubCtrl.text.trim().isEmpty ||
+                        weaponCtrl.text.trim().isEmpty ||
+                        caliberCtrl.text.trim().isEmpty) {
+                      return;
+                    }
+                    final ammo = int.tryParse(ammoCtrl.text.trim()) ?? 0;
+                    await _db.insertHabituality(
+                      HabitualityRecord(
+                        dateTime: selectedDate,
+                        clubName: clubCtrl.text.trim(),
+                        weaponName: weaponCtrl.text.trim(),
+                        caliber: caliberCtrl.text.trim(),
+                        ammoCount: ammo,
+                        modality: modality,
+                      ),
+                    );
+                    if (ctx.mounted) Navigator.pop(ctx, true);
+                  },
+                  icon: const Icon(Icons.save_rounded),
+                  label: const Text('Salvar Registro'),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+
+    if (saved == true) _load();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final totalShots = _records.fold<int>(0, (s, r) => s + r.ammoCount);
+    final byCaliber = <String, int>{};
+    for (final r in _records) {
+      byCaliber[r.caliber] = (byCaliber[r.caliber] ?? 0) + r.ammoCount;
+    }
+
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text(
+          'Treinos & Habitualidade',
+          style: TextStyle(fontWeight: FontWeight.w700),
+        ),
+      ),
+      floatingActionButton: FloatingActionButton.extended(
+        onPressed: _showAddModal,
+        icon: const Icon(Icons.add_rounded),
+        label: const Text('Registrar Treino'),
+      ),
+      body: _loading
+          ? const Center(child: CircularProgressIndicator())
+          : ListView(
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 88),
+              children: [
+                Card(
+                  child: Padding(
+                    padding: const EdgeInsets.all(16),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const Text(
+                          'Estatísticas de Disparos',
+                          style: TextStyle(
+                            fontWeight: FontWeight.w700,
+                            fontSize: 16,
+                          ),
+                        ),
+                        const SizedBox(height: 8),
+                        Text(
+                          'Total acumulado: $totalShots disparos em ${_records.length} sessão(ões)',
+                        ),
+                        if (byCaliber.isNotEmpty) ...[
+                          const SizedBox(height: 8),
+                          Wrap(
+                            spacing: 8,
+                            runSpacing: 6,
+                            children: byCaliber.entries
+                                .map(
+                                  (e) => Chip(
+                                    label: Text('${e.key}: ${e.value}'),
+                                  ),
+                                )
+                                .toList(),
+                          ),
+                        ],
+                      ],
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 12),
+                if (_records.isEmpty)
+                  const Padding(
+                    padding: EdgeInsets.all(24),
+                    child: Center(
+                      child: Text('Nenhum treino registrado ainda.'),
+                    ),
+                  )
+                else
+                  ..._records.map(
+                    (r) => Card(
+                      margin: const EdgeInsets.only(bottom: 10),
+                      child: ListTile(
+                        leading: CircleAvatar(
+                          backgroundColor:
+                              AppTheme.amberGold.withValues(alpha: 0.2),
+                          child: const Icon(
+                            Icons.track_changes_rounded,
+                            color: AppTheme.amberGold,
+                          ),
+                        ),
+                        title: Text(
+                          '${r.weaponName} (${r.caliber})',
+                          style: const TextStyle(fontWeight: FontWeight.w700),
+                        ),
+                        subtitle: Text(
+                          '${r.modality} • ${r.clubName}\n${DateFormat('dd/MM/yyyy').format(r.dateTime)} • ${r.ammoCount} disparos',
+                        ),
+                        isThreeLine: true,
+                        trailing: IconButton(
+                          icon: const Icon(Icons.delete_outline_rounded),
+                          onPressed: () async {
+                            if (r.id != null) {
+                              await _db.deleteHabituality(r.id!);
+                              _load();
+                            }
+                          },
+                        ),
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+    );
+  }
+}
