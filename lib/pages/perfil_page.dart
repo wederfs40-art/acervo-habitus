@@ -5,6 +5,7 @@ import '../models/models.dart';
 import '../theme/app_theme.dart';
 import 'backup_relatorios_page.dart';
 import 'clubes_page.dart';
+import 'editar_perfil_page.dart';
 import 'estatisticas_page.dart';
 import 'portal_pf_page.dart';
 
@@ -96,6 +97,16 @@ class _PerfilPageState extends State<PerfilPage> {
                       'CR: ${_profile?.crNumber.isNotEmpty == true ? _profile!.crNumber : '-'}',
                     ),
                     isThreeLine: true,
+                    trailing: const Icon(Icons.edit_rounded),
+                    onTap: () async {
+                      final updated = await Navigator.push<bool>(
+                        context,
+                        MaterialPageRoute(
+                          builder: (_) => EditarPerfilPage(profile: _profile),
+                        ),
+                      );
+                      if (updated == true) _load();
+                    },
                   ),
                 ),
                 const SizedBox(height: 16),

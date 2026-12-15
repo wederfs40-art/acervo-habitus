@@ -3,32 +3,44 @@ enum DocumentValidityStatus { valid, expiringSoon, expired, pending }
 class ShooterProfile {
   final int? id;
   final String fullName;
+  final String email;
   final String cpf;
   final String birthDate;
   final String crNumber;
+  final String phone;
+  final String gender; // Masculino | Feminino | Outro
 
   const ShooterProfile({
     this.id,
     required this.fullName,
+    this.email = '',
     required this.cpf,
     required this.birthDate,
     this.crNumber = '',
+    this.phone = '',
+    this.gender = 'Masculino',
   });
 
   Map<String, dynamic> toMap() => {
         'id': id,
         'full_name': fullName,
+        'email': email,
         'cpf': cpf,
         'birth_date': birthDate,
         'cr_number': crNumber,
+        'phone': phone,
+        'gender': gender,
       };
 
   factory ShooterProfile.fromMap(Map<String, dynamic> map) => ShooterProfile(
         id: map['id'] as int?,
         fullName: map['full_name'] as String,
+        email: map['email'] as String? ?? '',
         cpf: map['cpf'] as String,
         birthDate: map['birth_date'] as String,
         crNumber: map['cr_number'] as String? ?? '',
+        phone: map['phone'] as String? ?? '',
+        gender: map['gender'] as String? ?? 'Masculino',
       );
 }
 

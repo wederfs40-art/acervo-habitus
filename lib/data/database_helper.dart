@@ -15,15 +15,18 @@ class DatabaseHelper {
     final fullPath = p.join(dbPath, 'acervo_habitus.db');
     _db = await openDatabase(
       fullPath,
-      version: 2,
+      version: 3,
       onCreate: (db, version) async {
         await db.execute('''
           CREATE TABLE shooter_profile (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
             full_name TEXT NOT NULL,
+            email TEXT NOT NULL DEFAULT '',
             cpf TEXT NOT NULL,
             birth_date TEXT NOT NULL,
-            cr_number TEXT NOT NULL DEFAULT ''
+            cr_number TEXT NOT NULL DEFAULT '',
+            phone TEXT NOT NULL DEFAULT '',
+            gender TEXT NOT NULL DEFAULT 'Masculino'
           )
         ''');
 
@@ -113,6 +116,14 @@ class DatabaseHelper {
               "ALTER TABLE habitualities ADD COLUMN location_label TEXT NOT NULL DEFAULT ''");
           await db.execute(
               "ALTER TABLE habitualities ADD COLUMN is_club_weapon INTEGER NOT NULL DEFAULT 0");
+        }
+        if (oldVersion < 3) {
+          await db.execute(
+              "ALTER TABLE shooter_profile ADD COLUMN email TEXT NOT NULL DEFAULT ''");
+          await db.execute(
+              "ALTER TABLE shooter_profile ADD COLUMN phone TEXT NOT NULL DEFAULT ''");
+          await db.execute(
+              "ALTER TABLE shooter_profile ADD COLUMN gender TEXT NOT NULL DEFAULT 'Masculino'");
         }
       },
     );
