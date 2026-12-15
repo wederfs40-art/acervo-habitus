@@ -284,9 +284,9 @@ class _AcervoPageState extends State<AcervoPage> {
                             type: FileType.custom,
                             allowedExtensions: ['pdf'],
                           );
-                          if (res != null && res.files.single.path != null) {
+                          if (res.isNotEmpty && res.single.path != null) {
                             setModalState(
-                                () => crafPdfPath = res.files.single.path!);
+                                () => crafPdfPath = res.single.path!);
                           }
                         },
                         icon: const Icon(Icons.picture_as_pdf_rounded),

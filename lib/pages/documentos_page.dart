@@ -131,8 +131,8 @@ class _DocumentosPageState extends State<DocumentosPage> {
                       type: FileType.custom,
                       allowedExtensions: ['pdf'],
                     );
-                    if (res != null && res.files.single.path != null) {
-                      setModalState(() => pdfPath = res.files.single.path!);
+                    if (res.isNotEmpty && res.single.path != null) {
+                      setModalState(() => pdfPath = res.single.path!);
                     }
                   },
                   icon: const Icon(Icons.picture_as_pdf_rounded),
