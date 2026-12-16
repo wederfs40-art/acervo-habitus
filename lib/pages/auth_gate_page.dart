@@ -151,7 +151,9 @@ class _AuthGatePageState extends State<AuthGatePage> {
                   child: ClipRRect(
                     borderRadius: BorderRadius.circular(24),
                     child: Image.asset(
-                      'assets/images/auth_welcome_mascot.jpg',
+                      _errorMsg != null
+                          ? 'assets/images/auth_failed_mascot.jpg'
+                          : 'assets/images/auth_welcome_mascot.jpg',
                       height: 170,
                       fit: BoxFit.contain,
                     ),
