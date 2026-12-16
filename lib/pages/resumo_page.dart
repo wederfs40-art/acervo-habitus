@@ -8,6 +8,7 @@ import '../models/models.dart';
 import '../services/rss_feed_service.dart';
 import '../theme/app_theme.dart';
 import 'backup_relatorios_page.dart';
+import 'chat_assistente_page.dart';
 import 'clubes_page.dart';
 import 'estatisticas_page.dart';
 import 'financeiro_page.dart';
@@ -107,6 +108,14 @@ class _ResumoPageState extends State<ResumoPage> {
     final totalShots = _habitualities.fold<int>(0, (s, r) => s + r.ammoCount);
 
     return Scaffold(
+      floatingActionButton: FloatingActionButton(
+        tooltip: 'Assistente IA',
+        onPressed: () => Navigator.push(
+          context,
+          MaterialPageRoute(builder: (_) => const ChatAssistentePage()),
+        ),
+        child: const Icon(Icons.chat_rounded),
+      ),
       appBar: AppBar(
         title: const Text(
           'Acervo & Habitus',
