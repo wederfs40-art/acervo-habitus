@@ -1,8 +1,10 @@
 import 'dart:io';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_map/flutter_map.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:latlong2/latlong.dart';
 
 import '../data/database_helper.dart';
 import '../models/models.dart';
@@ -36,19 +38,112 @@ class _ClubesPageState extends State<ClubesPage> {
     });
   }
 
-  Future<String?> _getCurrentGpsLabel() async {
-    final enabled = await Geolocator.isLocationServiceEnabled();
-    if (!enabled) return null;
-    var perm = await Geolocator.checkPermission();
-    if (perm == LocationPermission.denied) {
-      perm = await Geolocator.requestPermission();
+  Future<LatLng> _getCurrentLatLng() async {
+    try {
+      final enabled = await Geolocator.isLocationServiceEnabled();
+      if (!enabled) return const LatLng(-8.03, -50.03);
+      var perm = await Geolocator.checkPermission();
+      if (perm == LocationPermission.denied) {
+        perm = await Geolocator.requestPermission();
+      }
+      if (perm == LocationPermission.denied ||
+          perm == LocationPermission.deniedForever) {
+        return const LatLng(-8.03, -50.03);
+      }
+      final pos = await Geolocator.getCurrentPosition();
+      return LatLng(pos.latitude, pos.longitude);
+    } catch (_) {
+      return const LatLng(-8.03, -50.03);
     }
-    if (perm == LocationPermission.denied ||
-        perm == LocationPermission.deniedForever) {
-      return null;
-    }
-    final pos = await Geolocator.getCurrentPosition();
-    return '${pos.latitude.toStringAsFixed(4)}, ${pos.longitude.toStringAsFixed(4)}';
+  }
+
+  Future<LatLng?> _pickLocationOnMap() async {
+    final initial = await _getCurrentLatLng();
+    if (!mounted) return null;
+    LatLng selected = initial;
+
+    return showDialog<LatLng>(
+      context: context,
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setDialogState) => Dialog(
+          insetPadding: const EdgeInsets.all(16),
+          child: SizedBox(
+            height: 440,
+            child: Column(
+              children: [
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 14, 16, 8),
+                  child: Row(
+                    children: [
+                      const Icon(Icons.map_rounded, color: AppTheme.amberGold),
+                      const SizedBox(width: 8),
+                      const Expanded(
+                        child: Text(
+                          'Toque no mapa para marcar o clube',
+                          style: TextStyle(fontWeight: FontWeight.w700),
+                        ),
+                      ),
+                      IconButton(
+                        icon: const Icon(Icons.close_rounded),
+                        onPressed: () => Navigator.pop(ctx),
+                      ),
+                    ],
+                  ),
+                ),
+                Expanded(
+                  child: FlutterMap(
+                    options: MapOptions(
+                      initialCenter: initial,
+                      initialZoom: 13,
+                      onTap: (_, point) =>
+                          setDialogState(() => selected = point),
+                    ),
+                    children: [
+                      TileLayer(
+                        urlTemplate:
+                            'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+                        userAgentPackageName: 'com.local.acervohabitus',
+                      ),
+                      MarkerLayer(
+                        markers: [
+                          Marker(
+                            point: selected,
+                            width: 40,
+                            height: 40,
+                            child: const Icon(
+                              Icons.location_pin,
+                              color: AppTheme.statusExpired,
+                              size: 40,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+                Padding(
+                  padding: const EdgeInsets.all(12),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Text(
+                        '${selected.latitude.toStringAsFixed(4)}, ${selected.longitude.toStringAsFixed(4)}',
+                        style: const TextStyle(fontSize: 12),
+                      ),
+                      FilledButton.icon(
+                        onPressed: () => Navigator.pop(ctx, selected),
+                        icon: const Icon(Icons.check_rounded),
+                        label: const Text('Confirmar'),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
   }
 
   Future<void> _showAddModal() async {
@@ -57,7 +152,6 @@ class _ClubesPageState extends State<ClubesPage> {
     final crCtrl = TextEditingController();
     final memberCtrl = TextEditingController();
     String logoPath = '';
-    bool locating = false;
 
     final saved = await showModalBottomSheet<bool>(
       context: context,
@@ -104,26 +198,17 @@ class _ClubesPageState extends State<ClubesPage> {
                     ),
                     const SizedBox(width: 8),
                     IconButton.filledTonal(
-                      tooltip: 'Localizar via GPS',
-                      onPressed: locating
-                          ? null
-                          : () async {
-                              setModalState(() => locating = true);
-                              final coords = await _getCurrentGpsLabel();
-                              setModalState(() {
-                                locating = false;
-                                if (coords != null) {
-                                  cityCtrl.text = 'GPS: $coords';
-                                }
-                              });
-                            },
-                      icon: locating
-                          ? const SizedBox(
-                              width: 18,
-                              height: 18,
-                              child: CircularProgressIndicator(strokeWidth: 2),
-                            )
-                          : const Icon(Icons.my_location_rounded),
+                      tooltip: 'Selecionar no Mapa (GPS)',
+                      onPressed: () async {
+                        final point = await _pickLocationOnMap();
+                        if (point != null) {
+                          setModalState(() {
+                            cityCtrl.text =
+                                'GPS: ${point.latitude.toStringAsFixed(4)}, ${point.longitude.toStringAsFixed(4)}';
+                          });
+                        }
+                      },
+                      icon: const Icon(Icons.my_location_rounded),
                     ),
                   ],
                 ),

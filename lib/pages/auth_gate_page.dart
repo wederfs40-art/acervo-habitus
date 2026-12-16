@@ -22,6 +22,7 @@ class _AuthGatePageState extends State<AuthGatePage> {
   bool _authenticated = false;
   bool _checking = true;
   bool _showPasswordLogin = false;
+  bool _rememberUser = true;
   String? _errorMsg;
 
   @override
@@ -37,6 +38,10 @@ class _AuthGatePageState extends State<AuthGatePage> {
     });
     final profile = await DatabaseHelper.instance.getProfile();
     _profile = profile;
+    if (profile != null && _rememberUser) {
+      _userCtrl.text =
+          profile.cpf.isNotEmpty ? profile.cpf : profile.email;
+    }
 
     if (profile == null) {
       if (mounted) {
@@ -175,6 +180,17 @@ class _AuthGatePageState extends State<AuthGatePage> {
                     labelText: 'Senha / PIN',
                     border: OutlineInputBorder(),
                   ),
+                ),
+                CheckboxListTile(
+                  contentPadding: EdgeInsets.zero,
+                  value: _rememberUser,
+                  onChanged: (v) =>
+                      setState(() => _rememberUser = v ?? true),
+                  title: const Text(
+                    'Lembrar usuário (digitar apenas a senha)',
+                    style: TextStyle(color: Colors.white70, fontSize: 13),
+                  ),
+                  controlAffinity: ListTileControlAffinity.leading,
                 ),
                 if (_errorMsg != null) ...[
                   const SizedBox(height: 8),

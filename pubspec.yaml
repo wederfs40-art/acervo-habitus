@@ -23,6 +23,8 @@ dependencies:
   share_plus: ^13.3.1
   open_filex: ^4.6.0
   local_auth: ^2.3.0
+  flutter_map: ^7.0.2
+  latlong2: ^0.9.1
 
 dev_dependencies:
   flutter_test:
