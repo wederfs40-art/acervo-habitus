@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
@@ -7,7 +9,12 @@ import '../theme/app_theme.dart';
 import 'backup_relatorios_page.dart';
 import 'clubes_page.dart';
 import 'estatisticas_page.dart';
+import 'financeiro_page.dart';
+import 'noticias_page.dart';
 import 'portal_pf_page.dart';
+import 'provas_page.dart';
+import 'sobre_page.dart';
+import 'torneios_page.dart';
 
 class ResumoPage extends StatefulWidget {
   final ValueChanged<int> onNavigateTab;
@@ -20,6 +27,10 @@ class ResumoPage extends StatefulWidget {
 
 class _ResumoPageState extends State<ResumoPage> {
   final _db = DatabaseHelper.instance;
+  final _newsCtrl = PageController();
+  Timer? _newsTimer;
+  int _newsIndex = 0;
+
   List<Weapon> _weapons = [];
   List<ShooterDocument> _documents = [];
   List<HabitualityRecord> _habitualities = [];
@@ -29,6 +40,22 @@ class _ResumoPageState extends State<ResumoPage> {
   void initState() {
     super.initState();
     _loadData();
+    _newsTimer = Timer.periodic(const Duration(seconds: 5), (_) {
+      if (!mounted || !_newsCtrl.hasClients) return;
+      final next = (_newsIndex + 1) % kShootingNews.length;
+      _newsCtrl.animateToPage(
+        next,
+        duration: const Duration(milliseconds: 400),
+        curve: Curves.easeInOut,
+      );
+    });
+  }
+
+  @override
+  void dispose() {
+    _newsTimer?.cancel();
+    _newsCtrl.dispose();
+    super.dispose();
   }
 
   Future<void> _loadData() async {
@@ -103,38 +130,76 @@ class _ResumoPageState extends State<ResumoPage> {
               child: ListView(
                 padding: const EdgeInsets.all(16),
                 children: [
-                  _buildAlertsSection(theme, expiredDocs, expiringDocs),
-                  const SizedBox(height: 16),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: OutlinedButton.icon(
-                          onPressed: () => Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                              builder: (_) => const EstatisticasPage(),
-                            ),
-                          ),
-                          icon: const Icon(Icons.bar_chart_rounded),
-                          label: const Text('Estatísticas'),
-                        ),
-                      ),
-                      const SizedBox(width: 10),
-                      Expanded(
-                        child: OutlinedButton.icon(
-                          onPressed: () => Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                              builder: (_) => const ClubesPage(),
-                            ),
-                          ),
-                          icon: const Icon(Icons.location_on_rounded),
-                          label: const Text('Clubes'),
-                        ),
-                      ),
-                    ],
+                  Text(
+                    'Para você',
+                    style: theme.textTheme.titleMedium?.copyWith(
+                      fontWeight: FontWeight.w700,
+                    ),
                   ),
                   const SizedBox(height: 10),
+                  SizedBox(
+                    height: 92,
+                    child: ListView(
+                      scrollDirection: Axis.horizontal,
+                      children: [
+                        _QuickCircle(
+                          icon: Icons.assignment_turned_in_rounded,
+                          label: 'Provas',
+                          onTap: () => Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                                builder: (_) => const ProvasPage()),
+                          ),
+                        ),
+                        _QuickCircle(
+                          icon: Icons.emoji_events_rounded,
+                          label: 'Torneios',
+                          onTap: () => Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                                builder: (_) => const TorneiosPage()),
+                          ),
+                        ),
+                        _QuickCircle(
+                          icon: Icons.receipt_long_rounded,
+                          label: 'Comanda',
+                          onTap: () => Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                                builder: (_) => const FinanceiroPage()),
+                          ),
+                        ),
+                        _QuickCircle(
+                          icon: Icons.newspaper_rounded,
+                          label: 'Notícias',
+                          onTap: () => Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                                builder: (_) => const NoticiasPage()),
+                          ),
+                        ),
+                        _QuickCircle(
+                          icon: Icons.info_outline_rounded,
+                          label: 'Sobre',
+                          onTap: () => Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                                builder: (_) => const SobrePage()),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 10),
+                  Text(
+                    'Avisos',
+                    style: theme.textTheme.titleMedium?.copyWith(
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  _buildAlertsSection(theme, expiredDocs, expiringDocs),
+                  const SizedBox(height: 14),
                   FilledButton.tonalIcon(
                     onPressed: () => Navigator.push(
                       context,
@@ -143,7 +208,8 @@ class _ResumoPageState extends State<ResumoPage> {
                       ),
                     ),
                     icon: const Icon(Icons.account_balance_rounded),
-                    label: const Text('Consultar Processos no Portal PF (gov.br)'),
+                    label:
+                        const Text('Consultar Processos no Portal PF (gov.br)'),
                   ),
                   const SizedBox(height: 16),
                   Text(
@@ -165,19 +231,19 @@ class _ResumoPageState extends State<ResumoPage> {
                         icon: Icons.shield_rounded,
                         label: 'Armas no Acervo',
                         value: '${_weapons.length}',
-                        onTap: () => widget.onNavigateTab(1),
+                        onTap: () => widget.onNavigateTab(2),
                       ),
                       _KpiCard(
                         icon: Icons.folder_copy_rounded,
                         label: 'Documentos',
                         value: '${_documents.length}',
-                        onTap: () => widget.onNavigateTab(2),
+                        onTap: () => widget.onNavigateTab(3),
                       ),
                       _KpiCard(
                         icon: Icons.track_changes_rounded,
                         label: 'Treinos / Provas',
                         value: '${_habitualities.length}',
-                        onTap: () => widget.onNavigateTab(3),
+                        onTap: () => widget.onNavigateTab(1),
                       ),
                       _KpiCard(
                         icon: Icons.bolt_rounded,
@@ -198,13 +264,103 @@ class _ResumoPageState extends State<ResumoPage> {
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       Text(
+                        'Notícias',
+                        style: theme.textTheme.titleMedium?.copyWith(
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                      TextButton(
+                        onPressed: () => Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                              builder: (_) => const NoticiasPage()),
+                        ),
+                        child: const Text('Ver mais >'),
+                      ),
+                    ],
+                  ),
+                  SizedBox(
+                    height: 132,
+                    child: PageView.builder(
+                      controller: _newsCtrl,
+                      onPageChanged: (i) => setState(() => _newsIndex = i),
+                      itemCount: kShootingNews.length,
+                      itemBuilder: (context, i) {
+                        final item = kShootingNews[i];
+                        return Card(
+                          child: InkWell(
+                            borderRadius: BorderRadius.circular(16),
+                            onTap: () =>
+                                NoticiasPage.showArticle(context, item),
+                            child: Padding(
+                              padding: const EdgeInsets.all(14),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  Text(
+                                    item.category,
+                                    style: const TextStyle(
+                                      color: AppTheme.amberGold,
+                                      fontWeight: FontWeight.w800,
+                                      fontSize: 11,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 4),
+                                  Text(
+                                    item.title,
+                                    maxLines: 2,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: const TextStyle(
+                                      fontWeight: FontWeight.w700,
+                                      fontSize: 15,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 4),
+                                  Text(
+                                    item.summary,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: theme.textTheme.bodySmall,
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                        );
+                      },
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: List.generate(
+                      kShootingNews.length,
+                      (i) => Container(
+                        width: i == _newsIndex ? 18 : 6,
+                        height: 6,
+                        margin: const EdgeInsets.symmetric(horizontal: 3),
+                        decoration: BoxDecoration(
+                          color: i == _newsIndex
+                              ? AppTheme.amberGold
+                              : Colors.grey.withValues(alpha: 0.4),
+                          borderRadius: BorderRadius.circular(3),
+                        ),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Text(
                         'Últimos Treinos',
                         style: theme.textTheme.titleMedium?.copyWith(
                           fontWeight: FontWeight.w700,
                         ),
                       ),
                       TextButton(
-                        onPressed: () => widget.onNavigateTab(3),
+                        onPressed: () => widget.onNavigateTab(1),
                         child: const Text('Ver todos'),
                       ),
                     ],
@@ -214,7 +370,7 @@ class _ResumoPageState extends State<ResumoPage> {
                       child: Padding(
                         padding: const EdgeInsets.all(20),
                         child: Text(
-                          'Nenhum treino registrado ainda. Use a aba Treinos para lançar sua habitualidade.',
+                          'Nenhum treino registrado ainda. Use a aba Habitualidade para lançar.',
                           style: theme.textTheme.bodyMedium?.copyWith(
                             color: theme.colorScheme.onSurfaceVariant,
                           ),
@@ -275,7 +431,7 @@ class _ResumoPageState extends State<ResumoPage> {
           subtitle: const Text(
             'Nenhum documento vencido ou próximo do vencimento (60 dias).',
           ),
-          onTap: () => widget.onNavigateTab(2),
+          onTap: () => widget.onNavigateTab(3),
         ),
       );
     }
@@ -304,7 +460,7 @@ class _ResumoPageState extends State<ResumoPage> {
                 overflow: TextOverflow.ellipsis,
               ),
               trailing: const Icon(Icons.chevron_right_rounded),
-              onTap: () => widget.onNavigateTab(2),
+              onTap: () => widget.onNavigateTab(3),
             ),
           ),
         if (expiring.isNotEmpty)
@@ -330,10 +486,52 @@ class _ResumoPageState extends State<ResumoPage> {
                 overflow: TextOverflow.ellipsis,
               ),
               trailing: const Icon(Icons.chevron_right_rounded),
-              onTap: () => widget.onNavigateTab(2),
+              onTap: () => widget.onNavigateTab(3),
             ),
           ),
       ],
+    );
+  }
+}
+
+class _QuickCircle extends StatelessWidget {
+  final IconData icon;
+  final String label;
+  final VoidCallback onTap;
+
+  const _QuickCircle({
+    required this.icon,
+    required this.label,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(right: 14),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(12),
+        onTap: onTap,
+        child: SizedBox(
+          width: 68,
+          child: Column(
+            children: [
+              CircleAvatar(
+                radius: 26,
+                backgroundColor: AppTheme.amberGold.withValues(alpha: 0.18),
+                child: Icon(icon, color: AppTheme.amberGold),
+              ),
+              const SizedBox(height: 6),
+              Text(
+                label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(fontSize: 12),
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }

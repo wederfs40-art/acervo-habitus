@@ -16,8 +16,9 @@ import 'estatisticas_page.dart';
 import 'financeiro_page.dart';
 import 'gestao_nivel_page.dart';
 import 'municoes_page.dart';
+import 'noticias_page.dart';
 import 'portal_pf_page.dart';
-import 'provas_noticias_page.dart';
+import 'provas_page.dart';
 import 'sobre_page.dart';
 import 'torneios_page.dart';
 
@@ -278,13 +279,25 @@ class _PerfilPageState extends State<PerfilPage> {
                       ),
                       const Divider(height: 1),
                       ListTile(
-                        leading: const Icon(Icons.newspaper_rounded),
-                        title: const Text('Provas & Notícias'),
+                        leading: const Icon(Icons.assignment_turned_in_rounded),
+                        title: const Text('Inscrições em Provas'),
                         trailing: const Icon(Icons.chevron_right_rounded),
                         onTap: () => Navigator.push(
                           context,
                           MaterialPageRoute(
-                            builder: (_) => const ProvasNoticiasPage(),
+                            builder: (_) => const ProvasPage(),
+                          ),
+                        ),
+                      ),
+                      const Divider(height: 1),
+                      ListTile(
+                        leading: const Icon(Icons.newspaper_rounded),
+                        title: const Text('Notícias'),
+                        trailing: const Icon(Icons.chevron_right_rounded),
+                        onTap: () => Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (_) => const NoticiasPage(),
                           ),
                         ),
                       ),
