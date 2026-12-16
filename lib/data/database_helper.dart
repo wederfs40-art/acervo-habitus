@@ -193,18 +193,12 @@ class DatabaseHelper {
         if (oldVersion < 5) {
           await db.execute(
               "ALTER TABLE habitualities ADD COLUMN anexo_path TEXT NOT NULL DEFAULT ''");
-        if (oldVersion < 8) {
-          await db.execute(
-              "ALTER TABLE clubs ADD COLUMN address TEXT NOT NULL DEFAULT ''");
         }
         if (oldVersion < 6) {
           await db.execute(
-              "ALTER TABLE shooter_profile ADD COLUMN biometric_enabled INTEGER NOT NULL DEFAULT 1");
+              "ALTER TABLE shooter_profile ADD COLUMN biometric_enabled INTEGER NOT NULL DEFAULT 0");
           await db.execute(
               "ALTER TABLE shooter_profile ADD COLUMN access_pin TEXT NOT NULL DEFAULT ''");
-        if (oldVersion < 8) {
-          await db.execute(
-              "ALTER TABLE clubs ADD COLUMN address TEXT NOT NULL DEFAULT ''");
         }
         if (oldVersion < 7) {
           await db.execute('''
@@ -229,6 +223,7 @@ class DatabaseHelper {
               notes TEXT NOT NULL DEFAULT ''
             )
           ''');
+        }
         if (oldVersion < 8) {
           await db.execute(
               "ALTER TABLE clubs ADD COLUMN address TEXT NOT NULL DEFAULT ''");
