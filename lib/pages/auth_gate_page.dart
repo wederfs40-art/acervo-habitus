@@ -133,6 +133,87 @@ class _AuthGatePageState extends State<AuthGatePage> {
     }
   }
 
+  void _showRecoverPasswordDialog() {
+    final p = _profile;
+    if (p == null) return;
+    final cpfCtrl = TextEditingController();
+    final birthCtrl = TextEditingController();
+    final newPinCtrl = TextEditingController();
+
+    showDialog<void>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Recuperar Senha'),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            TextField(
+              controller: cpfCtrl,
+              decoration: const InputDecoration(
+                labelText: 'Confirme seu CPF',
+                border: OutlineInputBorder(),
+              ),
+            ),
+            const SizedBox(height: 8),
+            TextField(
+              controller: birthCtrl,
+              decoration: const InputDecoration(
+                labelText: 'Data de Nascimento (DD/MM/AAAA)',
+                border: OutlineInputBorder(),
+              ),
+            ),
+            const SizedBox(height: 8),
+            TextField(
+              controller: newPinCtrl,
+              obscureText: true,
+              decoration: const InputDecoration(
+                labelText: 'Nova Senha / PIN',
+                border: OutlineInputBorder(),
+              ),
+            ),
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: const Text('Cancelar'),
+          ),
+          FilledButton(
+            onPressed: () async {
+              if (cpfCtrl.text.trim() == p.cpf &&
+                  birthCtrl.text.trim() == p.birthDate &&
+                  newPinCtrl.text.trim().isNotEmpty) {
+                final updated = ShooterProfile(
+                  id: p.id,
+                  fullName: p.fullName,
+                  email: p.email,
+                  cpf: p.cpf,
+                  birthDate: p.birthDate,
+                  crNumber: p.crNumber,
+                  phone: p.phone,
+                  gender: p.gender,
+                  photoPath: p.photoPath,
+                  biometricEnabled: p.biometricEnabled,
+                  accessPin: newPinCtrl.text.trim(),
+                );
+                await DatabaseHelper.instance.saveProfile(updated);
+                _profile = updated;
+                if (ctx.mounted) Navigator.pop(ctx);
+                if (mounted) {
+                  setState(() => _errorMsg = null);
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(content: Text('Senha redefinida com sucesso!')),
+                  );
+                }
+              }
+            },
+            child: const Text('Redefinir'),
+          ),
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     if (_authenticated) return widget.child;
@@ -218,6 +299,10 @@ class _AuthGatePageState extends State<AuthGatePage> {
                     'Entrar',
                     style: TextStyle(fontWeight: FontWeight.w700),
                   ),
+                ),
+                TextButton(
+                  onPressed: _showRecoverPasswordDialog,
+                  child: const Text('Esqueci minha senha'),
                 ),
               ],
             ),

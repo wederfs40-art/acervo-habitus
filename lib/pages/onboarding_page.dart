@@ -18,6 +18,8 @@ class _OnboardingPageState extends State<OnboardingPage> {
   final _cpfCtrl = TextEditingController();
   final _birthCtrl = TextEditingController();
   final _crCtrl = TextEditingController();
+  final _pinCtrl = TextEditingController();
+  final _confirmPinCtrl = TextEditingController();
   int _step = 0;
   bool _saving = false;
 
@@ -28,6 +30,13 @@ class _OnboardingPageState extends State<OnboardingPage> {
       );
       return;
     }
+    if (_pinCtrl.text.trim().isNotEmpty &&
+        _pinCtrl.text.trim() != _confirmPinCtrl.text.trim()) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('As senhas informadas não coincidem.')),
+      );
+      return;
+    }
     setState(() => _saving = true);
     await DatabaseHelper.instance.saveProfile(
       ShooterProfile(
@@ -35,6 +44,8 @@ class _OnboardingPageState extends State<OnboardingPage> {
         cpf: _cpfCtrl.text.trim(),
         birthDate: _birthCtrl.text.trim(),
         crNumber: _crCtrl.text.trim(),
+        biometricEnabled: false,
+        accessPin: _pinCtrl.text.trim(),
       ),
     );
     if (!mounted) return;
@@ -136,17 +147,39 @@ class _OnboardingPageState extends State<OnboardingPage> {
             ),
           ),
           Step(
-            title: const Text('Armazenamento Local'),
+            title: const Text('Segurança e Armazenamento Local'),
             isActive: _step >= 2,
-            content: Card(
-              color: AppTheme.amberGold.withValues(alpha: 0.14),
-              child: Padding(
-                padding: const EdgeInsets.all(14),
-                child: Text(
-                  'Seus dados ficam salvos 100% offline neste dispositivo, sem anúncios ou envio para servidores externos.',
-                  style: theme.textTheme.bodyMedium,
+            content: Column(
+              children: [
+                TextField(
+                  controller: _pinCtrl,
+                  obscureText: true,
+                  decoration: const InputDecoration(
+                    labelText: 'Senha / PIN de acesso (opcional)',
+                    border: OutlineInputBorder(),
+                  ),
                 ),
-              ),
+                const SizedBox(height: 10),
+                TextField(
+                  controller: _confirmPinCtrl,
+                  obscureText: true,
+                  decoration: const InputDecoration(
+                    labelText: 'Confirmar Senha / PIN',
+                    border: OutlineInputBorder(),
+                  ),
+                ),
+                const SizedBox(height: 10),
+                Card(
+                  color: AppTheme.amberGold.withValues(alpha: 0.14),
+                  child: Padding(
+                    padding: const EdgeInsets.all(14),
+                    child: Text(
+                      'Seus dados ficam salvos 100% offline neste dispositivo, sem anúncios ou envio para servidores externos.',
+                      style: theme.textTheme.bodyMedium,
+                    ),
+                  ),
+                ),
+              ],
             ),
           ),
         ],

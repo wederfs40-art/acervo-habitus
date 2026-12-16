@@ -34,6 +34,9 @@ class _TorneiosPageState extends State<TorneiosPage> {
   }
 
   Future<void> _showAddModal() async {
+    final clubs = await _db.getClubs();
+    final weapons = await _db.getWeapons();
+    if (!mounted) return;
     final nameCtrl = TextEditingController();
     final clubCtrl = TextEditingController();
     final weaponCtrl = TextEditingController();
@@ -73,12 +76,48 @@ class _TorneiosPageState extends State<TorneiosPage> {
                 ),
               ),
               const SizedBox(height: 10),
+              DropdownButtonFormField<ClubEntity>(
+                decoration: const InputDecoration(
+                  labelText: 'Selecionar Clube Cadastrado',
+                  border: OutlineInputBorder(),
+                ),
+                hint: Text(clubs.isEmpty
+                    ? 'Nenhum clube cadastrado'
+                    : 'Escolha um clube'),
+                items: clubs
+                    .map((c) => DropdownMenuItem(value: c, child: Text(c.name)))
+                    .toList(),
+                onChanged: (c) {
+                  if (c != null) clubCtrl.text = c.name;
+                },
+              ),
+              const SizedBox(height: 10),
               TextField(
                 controller: clubCtrl,
                 decoration: const InputDecoration(
                   labelText: 'Clube / Entidade',
                   border: OutlineInputBorder(),
                 ),
+              ),
+              const SizedBox(height: 10),
+              DropdownButtonFormField<Weapon>(
+                decoration: const InputDecoration(
+                  labelText: 'Selecionar Arma do Acervo',
+                  border: OutlineInputBorder(),
+                ),
+                hint: Text(weapons.isEmpty
+                    ? 'Nenhuma arma cadastrada'
+                    : 'Escolha uma arma'),
+                items: weapons
+                    .map((w) => DropdownMenuItem(
+                        value: w,
+                        child: Text('${w.displayName} (${w.caliber})')))
+                    .toList(),
+                onChanged: (w) {
+                  if (w != null) {
+                    weaponCtrl.text = '${w.displayName} (${w.caliber})';
+                  }
+                },
               ),
               const SizedBox(height: 10),
               TextField(

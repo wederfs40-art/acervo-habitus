@@ -23,7 +23,7 @@ class ShooterProfile {
     this.phone = '',
     this.gender = 'Masculino',
     this.photoPath = '',
-    this.biometricEnabled = true,
+    this.biometricEnabled = false,
     this.accessPin = '',
   });
 
@@ -51,7 +51,7 @@ class ShooterProfile {
         phone: map['phone'] as String? ?? '',
         gender: map['gender'] as String? ?? 'Masculino',
         photoPath: map['photo_path'] as String? ?? '',
-        biometricEnabled: (map['biometric_enabled'] as int? ?? 1) == 1,
+        biometricEnabled: (map['biometric_enabled'] as int? ?? 0) == 1,
         accessPin: map['access_pin'] as String? ?? '',
       );
 }
@@ -60,6 +60,7 @@ class ClubEntity {
   final int? id;
   final String name;
   final String cityState;
+  final String address;
   final String crOrCnpj;
   final String membershipNumber;
   final String logoPath;
@@ -68,6 +69,7 @@ class ClubEntity {
     this.id,
     required this.name,
     required this.cityState,
+    this.address = '',
     this.crOrCnpj = '',
     this.membershipNumber = '',
     this.logoPath = '',
@@ -77,6 +79,7 @@ class ClubEntity {
         'id': id,
         'name': name,
         'city_state': cityState,
+        'address': address,
         'cr_or_cnpj': crOrCnpj,
         'membership_number': membershipNumber,
         'logo_path': logoPath,
@@ -86,6 +89,7 @@ class ClubEntity {
         id: map['id'] as int?,
         name: map['name'] as String,
         cityState: map['city_state'] as String,
+        address: map['address'] as String? ?? '',
         crOrCnpj: map['cr_or_cnpj'] as String? ?? '',
         membershipNumber: map['membership_number'] as String? ?? '',
         logoPath: map['logo_path'] as String? ?? '',

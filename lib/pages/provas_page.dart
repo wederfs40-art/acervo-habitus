@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../data/database_helper.dart';
+import '../models/models.dart';
 import '../services/rss_feed_service.dart';
 
 class ProvasPage extends StatefulWidget {
@@ -34,6 +36,64 @@ class _ProvasPageState extends State<ProvasPage> {
       'Regional',
     ),
   ];
+
+  Future<void> _confirmInscricao(String titulo) async {
+    final db = DatabaseHelper.instance;
+    final profile = await db.getProfile();
+    final weapons = await db.getWeapons();
+    if (!mounted) return;
+    Weapon? selectedWeapon = weapons.isNotEmpty ? weapons.first : null;
+
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setD) => AlertDialog(
+          title: const Text('Confirmar Inscrição'),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(titulo, style: const TextStyle(fontWeight: FontWeight.w700)),
+              const SizedBox(height: 10),
+              Text('Atirador: ${profile?.fullName ?? '-'}'),
+              Text('CPF: ${profile?.cpf ?? '-'} • CR: ${profile?.crNumber ?? '-'}'),
+              const SizedBox(height: 10),
+              DropdownButtonFormField<Weapon>(
+                initialValue: selectedWeapon,
+                decoration: const InputDecoration(
+                  labelText: 'Arma do Acervo',
+                  border: OutlineInputBorder(),
+                ),
+                items: weapons
+                    .map((w) => DropdownMenuItem(
+                        value: w,
+                        child: Text('${w.displayName} (${w.caliber})')))
+                    .toList(),
+                onChanged: (w) => setD(() => selectedWeapon = w),
+              ),
+            ],
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(ctx, false),
+              child: const Text('Cancelar'),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.pop(ctx, true),
+              child: const Text('Confirmar'),
+            ),
+          ],
+        ),
+      ),
+    );
+
+    if (ok == true && mounted) {
+      setState(() => _inscritos.add(titulo));
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Inscrição registrada para: $titulo')),
+      );
+    }
+  }
 
   Future<void> _searchOnline() async {
     try {
@@ -136,13 +196,11 @@ class _ProvasPageState extends State<ProvasPage> {
                     isThreeLine: true,
                     trailing: FilledButton(
                       onPressed: () {
-                        setState(() {
-                          if (inscrito) {
-                            _inscritos.remove(titulo);
-                          } else {
-                            _inscritos.add(titulo);
-                          }
-                        });
+                        if (inscrito) {
+                          setState(() => _inscritos.remove(titulo));
+                        } else {
+                          _confirmInscricao(titulo);
+                        }
                       },
                       child: Text(inscrito ? 'Inscrito' : 'Inscrever'),
                     ),

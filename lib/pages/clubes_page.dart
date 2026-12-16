@@ -146,12 +146,14 @@ class _ClubesPageState extends State<ClubesPage> {
     );
   }
 
-  Future<void> _showAddModal() async {
-    final nameCtrl = TextEditingController();
-    final cityCtrl = TextEditingController();
-    final crCtrl = TextEditingController();
-    final memberCtrl = TextEditingController();
-    String logoPath = '';
+  Future<void> _showClubModal({ClubEntity? existing}) async {
+    final nameCtrl = TextEditingController(text: existing?.name ?? '');
+    final cityCtrl = TextEditingController(text: existing?.cityState ?? '');
+    final addressCtrl = TextEditingController(text: existing?.address ?? '');
+    final crCtrl = TextEditingController(text: existing?.crOrCnpj ?? '');
+    final memberCtrl =
+        TextEditingController(text: existing?.membershipNumber ?? '');
+    String logoPath = existing?.logoPath ?? '';
 
     final saved = await showModalBottomSheet<bool>(
       context: context,
@@ -171,7 +173,7 @@ class _ClubesPageState extends State<ClubesPage> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Text(
-                  'Novo Clube / Entidade',
+                  existing == null ? 'Novo Clube / Entidade' : 'Editar Clube',
                   style: Theme.of(ctx).textTheme.titleLarge?.copyWith(
                         fontWeight: FontWeight.w700,
                       ),
@@ -214,6 +216,14 @@ class _ClubesPageState extends State<ClubesPage> {
                 ),
                 const SizedBox(height: 10),
                 TextField(
+                  controller: addressCtrl,
+                  decoration: const InputDecoration(
+                    labelText: 'Endereço completo (opcional)',
+                    border: OutlineInputBorder(),
+                  ),
+                ),
+                const SizedBox(height: 10),
+                TextField(
                   controller: crCtrl,
                   decoration: const InputDecoration(
                     labelText: 'CR ou CNPJ do Clube (opcional)',
@@ -251,19 +261,24 @@ class _ClubesPageState extends State<ClubesPage> {
                 FilledButton.icon(
                   onPressed: () async {
                     if (nameCtrl.text.trim().isEmpty) return;
-                    await _db.insertClub(
-                      ClubEntity(
-                        name: nameCtrl.text.trim(),
-                        cityState: cityCtrl.text.trim(),
-                        crOrCnpj: crCtrl.text.trim(),
-                        membershipNumber: memberCtrl.text.trim(),
-                        logoPath: logoPath,
-                      ),
+                    final club = ClubEntity(
+                      id: existing?.id,
+                      name: nameCtrl.text.trim(),
+                      cityState: cityCtrl.text.trim(),
+                      address: addressCtrl.text.trim(),
+                      crOrCnpj: crCtrl.text.trim(),
+                      membershipNumber: memberCtrl.text.trim(),
+                      logoPath: logoPath,
                     );
+                    if (existing == null) {
+                      await _db.insertClub(club);
+                    } else {
+                      await _db.updateClub(club);
+                    }
                     if (ctx.mounted) Navigator.pop(ctx, true);
                   },
                   icon: const Icon(Icons.save_rounded),
-                  label: const Text('Salvar Clube'),
+                  label: Text(existing == null ? 'Salvar Clube' : 'Atualizar'),
                 ),
               ],
             ),
@@ -285,7 +300,7 @@ class _ClubesPageState extends State<ClubesPage> {
         ),
       ),
       floatingActionButton: FloatingActionButton.extended(
-        onPressed: _showAddModal,
+        onPressed: () => _showClubModal(),
         icon: const Icon(Icons.add_rounded),
         label: const Text('Adicionar Clube'),
       ),
@@ -305,6 +320,7 @@ class _ClubesPageState extends State<ClubesPage> {
                     return Card(
                       margin: const EdgeInsets.only(bottom: 10),
                       child: ListTile(
+                        onTap: () => _showClubModal(existing: c),
                         leading: CircleAvatar(
                           backgroundColor:
                               AppTheme.amberGold.withValues(alpha: 0.2),
@@ -324,14 +340,24 @@ class _ClubesPageState extends State<ClubesPage> {
                         subtitle: Text(
                           '${c.cityState}${c.membershipNumber.isNotEmpty ? ' • Matrícula: ${c.membershipNumber}' : ''}',
                         ),
-                        trailing: IconButton(
-                          icon: const Icon(Icons.delete_outline_rounded),
-                          onPressed: () async {
-                            if (c.id != null) {
-                              await _db.deleteClub(c.id!);
-                              _load();
-                            }
-                          },
+                        trailing: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            IconButton(
+                              tooltip: 'Editar',
+                              icon: const Icon(Icons.edit_rounded),
+                              onPressed: () => _showClubModal(existing: c),
+                            ),
+                            IconButton(
+                              icon: const Icon(Icons.delete_outline_rounded),
+                              onPressed: () async {
+                                if (c.id != null) {
+                                  await _db.deleteClub(c.id!);
+                                  _load();
+                                }
+                              },
+                            ),
+                          ],
                         ),
                       ),
                     );

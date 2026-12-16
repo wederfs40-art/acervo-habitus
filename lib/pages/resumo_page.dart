@@ -41,6 +41,7 @@ class _ResumoPageState extends State<ResumoPage> {
   @override
   void initState() {
     super.initState();
+    DatabaseHelper.dataVersion.addListener(_loadData);
     _loadData();
     _newsTimer = Timer.periodic(const Duration(seconds: 5), (_) {
       if (!mounted || !_newsCtrl.hasClients || _news.isEmpty) return;
@@ -55,6 +56,7 @@ class _ResumoPageState extends State<ResumoPage> {
 
   @override
   void dispose() {
+    DatabaseHelper.dataVersion.removeListener(_loadData);
     _newsTimer?.cancel();
     _newsCtrl.dispose();
     super.dispose();

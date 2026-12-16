@@ -39,7 +39,14 @@ class _PerfilPageState extends State<PerfilPage> {
   @override
   void initState() {
     super.initState();
+    DatabaseHelper.dataVersion.addListener(_load);
     _load();
+  }
+
+  @override
+  void dispose() {
+    DatabaseHelper.dataVersion.removeListener(_load);
+    super.dispose();
   }
 
   Future<void> _load() async {

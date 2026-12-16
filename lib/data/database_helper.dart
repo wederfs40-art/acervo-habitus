@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:path/path.dart' as p;
 import 'package:sqflite/sqflite.dart';
 
@@ -6,6 +7,9 @@ import '../models/models.dart';
 class DatabaseHelper {
   static final DatabaseHelper instance = DatabaseHelper._internal();
   DatabaseHelper._internal();
+
+  static final ValueNotifier<int> dataVersion = ValueNotifier<int>(0);
+  void _notify() => dataVersion.value++;
 
   Database? _db;
 
@@ -22,7 +26,7 @@ class DatabaseHelper {
     final fullPath = p.join(dbPath, 'acervo_habitus.db');
     _db = await openDatabase(
       fullPath,
-      version: 7,
+      version: 8,
       onCreate: (db, version) async {
         await db.execute('''
           CREATE TABLE shooter_profile (
@@ -45,6 +49,7 @@ class DatabaseHelper {
             id INTEGER PRIMARY KEY AUTOINCREMENT,
             name TEXT NOT NULL,
             city_state TEXT NOT NULL,
+            address TEXT NOT NULL DEFAULT '',
             cr_or_cnpj TEXT NOT NULL DEFAULT '',
             membership_number TEXT NOT NULL DEFAULT '',
             logo_path TEXT NOT NULL DEFAULT ''
@@ -155,6 +160,9 @@ class DatabaseHelper {
               "ALTER TABLE habitualities ADD COLUMN location_label TEXT NOT NULL DEFAULT ''");
           await db.execute(
               "ALTER TABLE habitualities ADD COLUMN is_club_weapon INTEGER NOT NULL DEFAULT 0");
+        if (oldVersion < 8) {
+          await db.execute(
+              "ALTER TABLE clubs ADD COLUMN address TEXT NOT NULL DEFAULT ''");
         }
         if (oldVersion < 3) {
           await db.execute(
@@ -163,6 +171,9 @@ class DatabaseHelper {
               "ALTER TABLE shooter_profile ADD COLUMN phone TEXT NOT NULL DEFAULT ''");
           await db.execute(
               "ALTER TABLE shooter_profile ADD COLUMN gender TEXT NOT NULL DEFAULT 'Masculino'");
+        if (oldVersion < 8) {
+          await db.execute(
+              "ALTER TABLE clubs ADD COLUMN address TEXT NOT NULL DEFAULT ''");
         }
         if (oldVersion < 4) {
           await db.execute(
@@ -175,16 +186,25 @@ class DatabaseHelper {
               "ALTER TABLE weapons ADD COLUMN craf_pdf_path TEXT NOT NULL DEFAULT ''");
           await db.execute(
               "ALTER TABLE documents ADD COLUMN pdf_path TEXT NOT NULL DEFAULT ''");
+        if (oldVersion < 8) {
+          await db.execute(
+              "ALTER TABLE clubs ADD COLUMN address TEXT NOT NULL DEFAULT ''");
         }
         if (oldVersion < 5) {
           await db.execute(
               "ALTER TABLE habitualities ADD COLUMN anexo_path TEXT NOT NULL DEFAULT ''");
+        if (oldVersion < 8) {
+          await db.execute(
+              "ALTER TABLE clubs ADD COLUMN address TEXT NOT NULL DEFAULT ''");
         }
         if (oldVersion < 6) {
           await db.execute(
               "ALTER TABLE shooter_profile ADD COLUMN biometric_enabled INTEGER NOT NULL DEFAULT 1");
           await db.execute(
               "ALTER TABLE shooter_profile ADD COLUMN access_pin TEXT NOT NULL DEFAULT ''");
+        if (oldVersion < 8) {
+          await db.execute(
+              "ALTER TABLE clubs ADD COLUMN address TEXT NOT NULL DEFAULT ''");
         }
         if (oldVersion < 7) {
           await db.execute('''
@@ -209,6 +229,9 @@ class DatabaseHelper {
               notes TEXT NOT NULL DEFAULT ''
             )
           ''');
+        if (oldVersion < 8) {
+          await db.execute(
+              "ALTER TABLE clubs ADD COLUMN address TEXT NOT NULL DEFAULT ''");
         }
       },
     );
@@ -238,7 +261,21 @@ class DatabaseHelper {
 
   Future<int> insertClub(ClubEntity club) async {
     final db = await database;
-    return db.insert('clubs', club.toMap());
+    final id = await db.insert('clubs', club.toMap());
+    _notify();
+    return id;
+  }
+
+  Future<int> updateClub(ClubEntity club) async {
+    final db = await database;
+    final res = await db.update(
+      'clubs',
+      club.toMap(),
+      where: 'id = ?',
+      whereArgs: [club.id],
+    );
+    _notify();
+    return res;
   }
 
   Future<int> deleteClub(int id) async {
@@ -255,7 +292,9 @@ class DatabaseHelper {
 
   Future<int> insertWeapon(Weapon weapon) async {
     final db = await database;
-    return db.insert('weapons', weapon.toMap());
+    final id = await db.insert('weapons', weapon.toMap());
+    _notify();
+    return id;
   }
 
   Future<int> updateWeapon(Weapon weapon) async {
@@ -282,7 +321,9 @@ class DatabaseHelper {
 
   Future<int> insertDocument(ShooterDocument doc) async {
     final db = await database;
-    return db.insert('documents', doc.toMap());
+    final id = await db.insert('documents', doc.toMap());
+    _notify();
+    return id;
   }
 
   Future<int> deleteDocument(int id) async {
@@ -299,7 +340,9 @@ class DatabaseHelper {
 
   Future<int> insertHabituality(HabitualityRecord record) async {
     final db = await database;
-    return db.insert('habitualities', record.toMap());
+    final id = await db.insert('habitualities', record.toMap());
+    _notify();
+    return id;
   }
 
   Future<int> deleteHabituality(int id) async {

@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../data/database_helper.dart';
+import '../models/models.dart';
 import '../theme/app_theme.dart';
 
 class FinanceiroPage extends StatefulWidget {
@@ -13,6 +15,9 @@ class _FinanceiroPageState extends State<FinanceiroPage> {
   final List<Map<String, dynamic>> _itens = [];
 
   Future<void> _addComanda() async {
+    final clubs = await DatabaseHelper.instance.getClubs();
+    if (!mounted) return;
+    final clubCtrl = TextEditingController();
     final descCtrl = TextEditingController();
     final valCtrl = TextEditingController();
     final ok = await showDialog<bool>(
@@ -22,6 +27,20 @@ class _FinanceiroPageState extends State<FinanceiroPage> {
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
+            DropdownButtonFormField<ClubEntity>(
+              decoration: const InputDecoration(
+                labelText: 'Selecionar Clube',
+                border: OutlineInputBorder(),
+              ),
+              hint: Text(clubs.isEmpty ? 'Nenhum clube' : 'Escolha um clube'),
+              items: clubs
+                  .map((c) => DropdownMenuItem(value: c, child: Text(c.name)))
+                  .toList(),
+              onChanged: (c) {
+                if (c != null) clubCtrl.text = c.name;
+              },
+            ),
+            const SizedBox(height: 10),
             TextField(
               controller: descCtrl,
               decoration: const InputDecoration(
@@ -54,9 +73,11 @@ class _FinanceiroPageState extends State<FinanceiroPage> {
     );
 
     if (ok == true && descCtrl.text.trim().isNotEmpty) {
+      final clubPrefix =
+          clubCtrl.text.trim().isNotEmpty ? '${clubCtrl.text.trim()} • ' : '';
       setState(() {
         _itens.insert(0, {
-          'desc': descCtrl.text.trim(),
+          'desc': '$clubPrefix${descCtrl.text.trim()}',
           'valor': double.tryParse(valCtrl.text.replaceAll(',', '.')) ?? 0.0,
           'pago': false,
         });

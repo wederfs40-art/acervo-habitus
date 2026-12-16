@@ -34,6 +34,8 @@ class _MunicoesPageState extends State<MunicoesPage> {
   }
 
   Future<void> _showAddModal() async {
+    final weapons = await _db.getWeapons();
+    if (!mounted) return;
     final caliberCtrl = TextEditingController();
     final brandCtrl = TextEditingController();
     final qtyCtrl = TextEditingController(text: '50');
@@ -72,6 +74,26 @@ class _MunicoesPageState extends State<MunicoesPage> {
                   selected: {isPurchase},
                   onSelectionChanged: (s) =>
                       setModalState(() => isPurchase = s.first),
+                ),
+                const SizedBox(height: 10),
+                DropdownButtonFormField<Weapon>(
+                  decoration: const InputDecoration(
+                    labelText: 'Selecionar Arma do Acervo (preenche calibre)',
+                    border: OutlineInputBorder(),
+                  ),
+                  hint: Text(weapons.isEmpty
+                      ? 'Nenhuma arma cadastrada'
+                      : 'Escolha uma arma'),
+                  items: weapons
+                      .map((w) => DropdownMenuItem(
+                          value: w,
+                          child: Text('${w.displayName} (${w.caliber})')))
+                      .toList(),
+                  onChanged: (w) {
+                    if (w != null) {
+                      setModalState(() => caliberCtrl.text = w.caliber);
+                    }
+                  },
                 ),
                 const SizedBox(height: 10),
                 TextField(
