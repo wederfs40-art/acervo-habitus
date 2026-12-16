@@ -160,9 +160,6 @@ class DatabaseHelper {
               "ALTER TABLE habitualities ADD COLUMN location_label TEXT NOT NULL DEFAULT ''");
           await db.execute(
               "ALTER TABLE habitualities ADD COLUMN is_club_weapon INTEGER NOT NULL DEFAULT 0");
-        if (oldVersion < 8) {
-          await db.execute(
-              "ALTER TABLE clubs ADD COLUMN address TEXT NOT NULL DEFAULT ''");
         }
         if (oldVersion < 3) {
           await db.execute(
@@ -171,9 +168,6 @@ class DatabaseHelper {
               "ALTER TABLE shooter_profile ADD COLUMN phone TEXT NOT NULL DEFAULT ''");
           await db.execute(
               "ALTER TABLE shooter_profile ADD COLUMN gender TEXT NOT NULL DEFAULT 'Masculino'");
-        if (oldVersion < 8) {
-          await db.execute(
-              "ALTER TABLE clubs ADD COLUMN address TEXT NOT NULL DEFAULT ''");
         }
         if (oldVersion < 4) {
           await db.execute(
@@ -186,9 +180,6 @@ class DatabaseHelper {
               "ALTER TABLE weapons ADD COLUMN craf_pdf_path TEXT NOT NULL DEFAULT ''");
           await db.execute(
               "ALTER TABLE documents ADD COLUMN pdf_path TEXT NOT NULL DEFAULT ''");
-        if (oldVersion < 8) {
-          await db.execute(
-              "ALTER TABLE clubs ADD COLUMN address TEXT NOT NULL DEFAULT ''");
         }
         if (oldVersion < 5) {
           await db.execute(
