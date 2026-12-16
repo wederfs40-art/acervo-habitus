@@ -3,6 +3,7 @@ import 'package:intl/date_symbol_data_local.dart';
 
 import 'data/database_helper.dart';
 import 'pages/acervo_page.dart';
+import 'pages/auth_gate_page.dart';
 import 'pages/documentos_page.dart';
 import 'pages/onboarding_page.dart';
 import 'pages/perfil_page.dart';
@@ -27,7 +28,7 @@ class AcervoHabitusApp extends StatelessWidget {
       theme: AppTheme.light(),
       darkTheme: AppTheme.dark(),
       themeMode: ThemeMode.system,
-      home: const _RootGate(),
+      home: const AuthGatePage(child: _RootGate()),
     );
   }
 }
