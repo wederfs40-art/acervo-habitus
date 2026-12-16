@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:http/http.dart' as http;
 import 'package:xml/xml.dart';
 
@@ -26,7 +28,7 @@ class RssFeedService {
 
     final doc = XmlDocument.parse(res.body);
     final items = doc.findAllElements('item');
-    return items.take(15).map((node) {
+    final list = items.take(20).map((node) {
       final rawTitle = node.getElement('title')?.innerText ?? '';
       final parts = rawTitle.split(' - ');
       final title = parts.length > 1
@@ -40,5 +42,16 @@ class RssFeedService {
         link: node.getElement('link')?.innerText ?? '',
       );
     }).toList();
+
+    list.sort((a, b) {
+      try {
+        final da = HttpDate.parse(a.pubDate);
+        final db = HttpDate.parse(b.pubDate);
+        return db.compareTo(da);
+      } catch (_) {
+        return 0;
+      }
+    });
+    return list;
   }
 }

@@ -5,6 +5,7 @@ import 'package:intl/intl.dart';
 
 import '../data/database_helper.dart';
 import '../models/models.dart';
+import '../services/rss_feed_service.dart';
 import '../theme/app_theme.dart';
 import 'backup_relatorios_page.dart';
 import 'clubes_page.dart';
@@ -34,6 +35,7 @@ class _ResumoPageState extends State<ResumoPage> {
   List<Weapon> _weapons = [];
   List<ShooterDocument> _documents = [];
   List<HabitualityRecord> _habitualities = [];
+  List<NewsItem> _news = kShootingNews;
   bool _loading = true;
 
   @override
@@ -41,8 +43,8 @@ class _ResumoPageState extends State<ResumoPage> {
     super.initState();
     _loadData();
     _newsTimer = Timer.periodic(const Duration(seconds: 5), (_) {
-      if (!mounted || !_newsCtrl.hasClients) return;
-      final next = (_newsIndex + 1) % kShootingNews.length;
+      if (!mounted || !_newsCtrl.hasClients || _news.isEmpty) return;
+      final next = (_newsIndex + 1) % _news.length;
       _newsCtrl.animateToPage(
         next,
         duration: const Duration(milliseconds: 400),
@@ -63,6 +65,24 @@ class _ResumoPageState extends State<ResumoPage> {
     final weapons = await _db.getWeapons();
     final docs = await _db.getDocuments();
     final habs = await _db.getHabitualities();
+    try {
+      final rss = await RssFeedService.fetchGoogleNewsRss(
+        'tiro esportivo OR CAC OR armas OR CBTP',
+      );
+      if (rss.isNotEmpty && mounted) {
+        _news = rss
+            .take(6)
+            .map(
+              (e) => NewsItem(
+                category: e.source.toUpperCase(),
+                title: e.title,
+                summary: e.pubDate,
+                body: '${e.title}\n\nFonte: ${e.source}\nLink: ${e.link}',
+              ),
+            )
+            .toList();
+      }
+    } catch (_) {}
     if (!mounted) return;
     setState(() {
       _weapons = weapons;
@@ -284,9 +304,9 @@ class _ResumoPageState extends State<ResumoPage> {
                     child: PageView.builder(
                       controller: _newsCtrl,
                       onPageChanged: (i) => setState(() => _newsIndex = i),
-                      itemCount: kShootingNews.length,
+                      itemCount: _news.length,
                       itemBuilder: (context, i) {
-                        final item = kShootingNews[i];
+                        final item = _news[i];
                         return Card(
                           child: InkWell(
                             borderRadius: BorderRadius.circular(16),
@@ -335,7 +355,7 @@ class _ResumoPageState extends State<ResumoPage> {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: List.generate(
-                      kShootingNews.length,
+                      _news.length,
                       (i) => Container(
                         width: i == _newsIndex ? 18 : 6,
                         height: 6,
