@@ -47,3 +47,11 @@ Repositório: https://github.com/wederfs40-art/acervo-habitus
 - Torneios & Campeonatos com média de aproveitamento, tendência de melhoria e projeção.
 - Controle de Munições (Compra/Entrada, Uso/Saída e estoque por calibre) no SQLite v7.
 - Provas & Notícias (`provas_noticias_page.dart`), Financeiro / Comanda do Clube (`financeiro_page.dart`) e Solicitações de Despachante (`despachante_page.dart`) integrados ao Perfil.
+
+9. EVOLUÇÕES FINAIS (16/12/2026)
+- Separação de Provas (`provas_page.dart`) e Notícias (`noticias_page.dart`) com busca em tempo real via RSS (`rss_feed_service.dart`) ordenado por data recente.
+- Seção "Para você" no Início com Provas, Torneios, Munições, Comanda, Notícias e Sobre + carrossel rotativo de Notícias + botão flutuante de Chat.
+- Segundo jogo: Arena Tática FPS em 1ª Pessoa (`fps_arena_game_page.dart`) estilo Duke/CS com seletor de jogos no Perfil.
+- Correção da biometria (`FlutterFragmentActivity`), senha no Onboarding, "Esqueci minha senha", edição de clube + endereço, auto-refresh do dashboard e persistência do tema escolhido.
+- Novo ícone do app em formato de brasão CTREC (`ic_launcher.png` em todas as densidades).
+- Chat Assistente IA (`chat_assistente_page.dart`) com mascote 3D feminina CTREC conectado à API real do Google Gemini (`gemini-2.5-flash`).

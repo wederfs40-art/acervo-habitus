@@ -52,3 +52,10 @@ Tabelas:
 - `lib/pages/torneios_page.dart`: tabela `tournaments` com análise de melhoria e projeção.
 - `lib/pages/municoes_page.dart`: tabela `ammo_stock` com saldo por calibre.
 - `lib/pages/provas_noticias_page.dart`, `lib/pages/financeiro_page.dart`, `lib/pages/despachante_page.dart`.
+
+9. SERVIÇOS E TELAS FINAIS
+- `lib/services/rss_feed_service.dart`: leitura de notícias e provas em tempo real via Google News RSS.
+- `lib/pages/fps_arena_game_page.dart`: segundo jogo FPS em 1ª pessoa.
+- `lib/pages/chat_assistente_page.dart`: assistente IA conectado ao `gemini-2.5-flash` com contexto do SQLite local.
+- `lib/theme/theme_controller.dart`: persistência do tema em `theme_mode.txt`.
+- `android/app/src/main/kotlin/com/local/acervohabitus/MainActivity.kt`: `FlutterFragmentActivity` para suporte completo à biometria.
