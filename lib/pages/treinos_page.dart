@@ -65,11 +65,8 @@ class _TreinosPageState extends State<TreinosPage> {
     final weaponCtrl = TextEditingController();
     final caliberCtrl = TextEditingController();
     final ammoCtrl = TextEditingController(text: '50');
-    final sigmaCrCtrl = TextEditingController(
-      text: _profile?.crNumber.isNotEmpty == true
-          ? 'CR: ${_profile!.crNumber}'
-          : '',
-    );
+    final sigmaCtrl = TextEditingController();
+    final crCtrl = TextEditingController(text: _profile?.crNumber ?? '');
     String modality = 'Treino';
     bool isClubWeapon = false;
     int? selectedWeaponId;
@@ -196,14 +193,7 @@ class _TreinosPageState extends State<TreinosPage> {
                         weaponCtrl.text = w.displayName;
                         caliberCtrl.text = w.caliber;
                         isClubWeapon = w.isClubWeapon;
-                        final parts = <String>[];
-                        if (w.sigmaSinarm.isNotEmpty) {
-                          parts.add('SIGMA: ${w.sigmaSinarm}');
-                        }
-                        if (_profile?.crNumber.isNotEmpty == true) {
-                          parts.add('CR: ${_profile!.crNumber}');
-                        }
-                        sigmaCrCtrl.text = parts.join(' • ');
+                        sigmaCtrl.text = w.sigmaSinarm;
                       });
                     }
                   },
@@ -242,12 +232,28 @@ class _TreinosPageState extends State<TreinosPage> {
                   ],
                 ),
                 const SizedBox(height: 10),
-                TextField(
-                  controller: sigmaCrCtrl,
-                  decoration: const InputDecoration(
-                    labelText: 'SIGMA da Arma / CR do Atirador',
-                    border: OutlineInputBorder(),
-                  ),
+                Row(
+                  children: [
+                    Expanded(
+                      child: TextField(
+                        controller: sigmaCtrl,
+                        decoration: const InputDecoration(
+                          labelText: 'SIGMA da Arma',
+                          border: OutlineInputBorder(),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: TextField(
+                        controller: crCtrl,
+                        decoration: const InputDecoration(
+                          labelText: 'CR do Atirador',
+                          border: OutlineInputBorder(),
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
                 const SizedBox(height: 10),
                 DropdownButtonFormField<String>(
@@ -401,7 +407,12 @@ class _TreinosPageState extends State<TreinosPage> {
                         ammoCount: ammo,
                         modality: modality,
                         isClubWeapon: isClubWeapon,
-                        notes: sigmaCrCtrl.text.trim(),
+                        notes: [
+                          if (sigmaCtrl.text.trim().isNotEmpty)
+                            'SIGMA: ${sigmaCtrl.text.trim()}',
+                          if (crCtrl.text.trim().isNotEmpty)
+                            'CR: ${crCtrl.text.trim()}',
+                        ].join(' • '),
                         anexoPath: anexoPath,
                       ),
                     );
