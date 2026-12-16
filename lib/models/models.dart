@@ -301,3 +301,86 @@ class HabitualityRecord {
         anexoPath: map['anexo_path'] as String? ?? '',
       );
 }
+
+class TournamentRecord {
+  final int? id;
+  final String name;
+  final DateTime date;
+  final String clubName;
+  final String weaponCaliber;
+  final double score;
+  final double maxScore;
+  final int placement;
+
+  const TournamentRecord({
+    this.id,
+    required this.name,
+    required this.date,
+    required this.clubName,
+    required this.weaponCaliber,
+    required this.score,
+    required this.maxScore,
+    this.placement = 0,
+  });
+
+  double get percentage => maxScore > 0 ? (score / maxScore) * 100 : 0;
+
+  Map<String, dynamic> toMap() => {
+        'id': id,
+        'name': name,
+        'date': date.toIso8601String(),
+        'club_name': clubName,
+        'weapon_caliber': weaponCaliber,
+        'score': score,
+        'max_score': maxScore,
+        'placement': placement,
+      };
+
+  factory TournamentRecord.fromMap(Map<String, dynamic> map) =>
+      TournamentRecord(
+        id: map['id'] as int?,
+        name: map['name'] as String,
+        date: DateTime.parse(map['date'] as String),
+        clubName: map['club_name'] as String,
+        weaponCaliber: map['weapon_caliber'] as String,
+        score: (map['score'] as num).toDouble(),
+        maxScore: (map['max_score'] as num).toDouble(),
+        placement: map['placement'] as int? ?? 0,
+      );
+}
+
+class AmmoMovement {
+  final int? id;
+  final String caliber;
+  final String brandBatch;
+  final int quantity; // positivo = compra/entrada, negativo = uso/saída
+  final DateTime date;
+  final String notes;
+
+  const AmmoMovement({
+    this.id,
+    required this.caliber,
+    required this.brandBatch,
+    required this.quantity,
+    required this.date,
+    this.notes = '',
+  });
+
+  Map<String, dynamic> toMap() => {
+        'id': id,
+        'caliber': caliber,
+        'brand_batch': brandBatch,
+        'quantity': quantity,
+        'date': date.toIso8601String(),
+        'notes': notes,
+      };
+
+  factory AmmoMovement.fromMap(Map<String, dynamic> map) => AmmoMovement(
+        id: map['id'] as int?,
+        caliber: map['caliber'] as String,
+        brandBatch: map['brand_batch'] as String,
+        quantity: map['quantity'] as int,
+        date: DateTime.parse(map['date'] as String),
+        notes: map['notes'] as String? ?? '',
+      );
+}

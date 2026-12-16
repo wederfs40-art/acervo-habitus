@@ -10,10 +10,13 @@ import 'backup_relatorios_page.dart';
 import 'carteirinha_page.dart';
 import 'clubes_page.dart';
 import 'editar_perfil_page.dart';
+import 'estande_game_page.dart';
 import 'estatisticas_page.dart';
 import 'gestao_nivel_page.dart';
+import 'municoes_page.dart';
 import 'portal_pf_page.dart';
 import 'sobre_page.dart';
+import 'torneios_page.dart';
 
 class PerfilPage extends StatefulWidget {
   const PerfilPage({super.key});
@@ -231,6 +234,42 @@ class _PerfilPageState extends State<PerfilPage> {
                           context,
                           MaterialPageRoute(
                             builder: (_) => const GestaoNivelPage(),
+                          ),
+                        ),
+                      ),
+                      const Divider(height: 1),
+                      ListTile(
+                        leading: const Icon(Icons.emoji_events_rounded),
+                        title: const Text('Torneios & Campeonatos'),
+                        trailing: const Icon(Icons.chevron_right_rounded),
+                        onTap: () => Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (_) => const TorneiosPage(),
+                          ),
+                        ),
+                      ),
+                      const Divider(height: 1),
+                      ListTile(
+                        leading: const Icon(Icons.inventory_2_rounded),
+                        title: const Text('Controle de Munições (Estoque)'),
+                        trailing: const Icon(Icons.chevron_right_rounded),
+                        onTap: () => Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (_) => const MunicoesPage(),
+                          ),
+                        ),
+                      ),
+                      const Divider(height: 1),
+                      ListTile(
+                        leading: const Icon(Icons.sports_esports_rounded),
+                        title: const Text('Estande Virtual (Jogo 1ª Pessoa)'),
+                        trailing: const Icon(Icons.chevron_right_rounded),
+                        onTap: () => Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (_) => const EstandeGamePage(),
                           ),
                         ),
                       ),

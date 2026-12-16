@@ -46,3 +46,8 @@ Tabelas:
 - `lib/theme/theme_controller.dart`: alternância dinâmica entre Sistema, Claro e Escuro.
 - `lib/pages/carteirinha_page.dart`, `lib/pages/gestao_nivel_page.dart`, `lib/pages/sobre_page.dart`, `lib/pages/paywall_pro_page.dart`.
 - `lib/services/notification_service.dart`: agendamento local de alertas de vencimento.
+
+8. MÓDULOS ADICIONAIS (SQLITE v7)
+- `lib/pages/estande_game_page.dart`: Minigame 2D/1ª pessoa nativo (60 fps) com `CustomPainter`.
+- `lib/pages/torneios_page.dart`: tabela `tournaments` com análise de melhoria e projeção.
+- `lib/pages/municoes_page.dart`: tabela `ammo_stock` com saldo por calibre.

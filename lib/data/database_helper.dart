@@ -22,7 +22,7 @@ class DatabaseHelper {
     final fullPath = p.join(dbPath, 'acervo_habitus.db');
     _db = await openDatabase(
       fullPath,
-      version: 6,
+      version: 7,
       onCreate: (db, version) async {
         await db.execute('''
           CREATE TABLE shooter_profile (
@@ -100,6 +100,30 @@ class DatabaseHelper {
             anexo_path TEXT NOT NULL DEFAULT ''
           )
         ''');
+
+        await db.execute('''
+          CREATE TABLE tournaments (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            name TEXT NOT NULL,
+            date TEXT NOT NULL,
+            club_name TEXT NOT NULL,
+            weapon_caliber TEXT NOT NULL,
+            score REAL NOT NULL,
+            max_score REAL NOT NULL,
+            placement INTEGER NOT NULL DEFAULT 0
+          )
+        ''');
+
+        await db.execute('''
+          CREATE TABLE ammo_stock (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            caliber TEXT NOT NULL,
+            brand_batch TEXT NOT NULL,
+            quantity INTEGER NOT NULL,
+            date TEXT NOT NULL,
+            notes TEXT NOT NULL DEFAULT ''
+          )
+        ''');
       },
       onUpgrade: (db, oldVersion, newVersion) async {
         if (oldVersion < 2) {
@@ -161,6 +185,30 @@ class DatabaseHelper {
               "ALTER TABLE shooter_profile ADD COLUMN biometric_enabled INTEGER NOT NULL DEFAULT 1");
           await db.execute(
               "ALTER TABLE shooter_profile ADD COLUMN access_pin TEXT NOT NULL DEFAULT ''");
+        }
+        if (oldVersion < 7) {
+          await db.execute('''
+            CREATE TABLE IF NOT EXISTS tournaments (
+              id INTEGER PRIMARY KEY AUTOINCREMENT,
+              name TEXT NOT NULL,
+              date TEXT NOT NULL,
+              club_name TEXT NOT NULL,
+              weapon_caliber TEXT NOT NULL,
+              score REAL NOT NULL,
+              max_score REAL NOT NULL,
+              placement INTEGER NOT NULL DEFAULT 0
+            )
+          ''');
+          await db.execute('''
+            CREATE TABLE IF NOT EXISTS ammo_stock (
+              id INTEGER PRIMARY KEY AUTOINCREMENT,
+              caliber TEXT NOT NULL,
+              brand_batch TEXT NOT NULL,
+              quantity INTEGER NOT NULL,
+              date TEXT NOT NULL,
+              notes TEXT NOT NULL DEFAULT ''
+            )
+          ''');
         }
       },
     );
@@ -257,5 +305,39 @@ class DatabaseHelper {
   Future<int> deleteHabituality(int id) async {
     final db = await database;
     return db.delete('habitualities', where: 'id = ?', whereArgs: [id]);
+  }
+}
+
+extension DatabaseHelperExtras on DatabaseHelper {
+  Future<List<TournamentRecord>> getTournaments() async {
+    final db = await database;
+    final rows = await db.query('tournaments', orderBy: 'date DESC');
+    return rows.map(TournamentRecord.fromMap).toList();
+  }
+
+  Future<int> insertTournament(TournamentRecord record) async {
+    final db = await database;
+    return db.insert('tournaments', record.toMap());
+  }
+
+  Future<int> deleteTournament(int id) async {
+    final db = await database;
+    return db.delete('tournaments', where: 'id = ?', whereArgs: [id]);
+  }
+
+  Future<List<AmmoMovement>> getAmmoMovements() async {
+    final db = await database;
+    final rows = await db.query('ammo_stock', orderBy: 'date DESC');
+    return rows.map(AmmoMovement.fromMap).toList();
+  }
+
+  Future<int> insertAmmoMovement(AmmoMovement m) async {
+    final db = await database;
+    return db.insert('ammo_stock', m.toMap());
+  }
+
+  Future<int> deleteAmmoMovement(int id) async {
+    final db = await database;
+    return db.delete('ammo_stock', where: 'id = ?', whereArgs: [id]);
   }
 }

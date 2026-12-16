@@ -41,3 +41,8 @@ Repositório: https://github.com/wederfs40-art/acervo-habitus
 - Notificações locais agendadas de vencimento (30/15/7 dias).
 - Carteirinha Digital do Atirador, Gestão de Nível por Calibre e Exportação de Habitualidade em PDF.
 - Seletor de Temas (Sistema / Claro / Escuro), tela Sobre, Paywall PRO (desativado por padrão) e serviço Shooting House estruturado/comentado para uso futuro.
+
+8. NOVOS MÓDULOS: ESTANDE VIRTUAL, TORNEIOS E MUNIÇÕES
+- Estande Virtual (Jogo em 1ª Pessoa) com alvos móveis, pontuação por precisão e botão Sair.
+- Torneios & Campeonatos com média de aproveitamento, tendência de melhoria e projeção.
+- Controle de Munições (Compra/Entrada, Uso/Saída e estoque por calibre) no SQLite v7.
