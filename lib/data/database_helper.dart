@@ -22,7 +22,7 @@ class DatabaseHelper {
     final fullPath = p.join(dbPath, 'acervo_habitus.db');
     _db = await openDatabase(
       fullPath,
-      version: 5,
+      version: 6,
       onCreate: (db, version) async {
         await db.execute('''
           CREATE TABLE shooter_profile (
@@ -34,7 +34,9 @@ class DatabaseHelper {
             cr_number TEXT NOT NULL DEFAULT '',
             phone TEXT NOT NULL DEFAULT '',
             gender TEXT NOT NULL DEFAULT 'Masculino',
-            photo_path TEXT NOT NULL DEFAULT ''
+            photo_path TEXT NOT NULL DEFAULT '',
+            biometric_enabled INTEGER NOT NULL DEFAULT 1,
+            access_pin TEXT NOT NULL DEFAULT ''
           )
         ''');
 
@@ -153,6 +155,12 @@ class DatabaseHelper {
         if (oldVersion < 5) {
           await db.execute(
               "ALTER TABLE habitualities ADD COLUMN anexo_path TEXT NOT NULL DEFAULT ''");
+        }
+        if (oldVersion < 6) {
+          await db.execute(
+              "ALTER TABLE shooter_profile ADD COLUMN biometric_enabled INTEGER NOT NULL DEFAULT 1");
+          await db.execute(
+              "ALTER TABLE shooter_profile ADD COLUMN access_pin TEXT NOT NULL DEFAULT ''");
         }
       },
     );

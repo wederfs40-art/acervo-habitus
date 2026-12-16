@@ -10,6 +10,8 @@ class ShooterProfile {
   final String phone;
   final String gender; // Masculino | Feminino | Outro
   final String photoPath;
+  final bool biometricEnabled;
+  final String accessPin;
 
   const ShooterProfile({
     this.id,
@@ -21,6 +23,8 @@ class ShooterProfile {
     this.phone = '',
     this.gender = 'Masculino',
     this.photoPath = '',
+    this.biometricEnabled = true,
+    this.accessPin = '',
   });
 
   Map<String, dynamic> toMap() => {
@@ -33,6 +37,8 @@ class ShooterProfile {
         'phone': phone,
         'gender': gender,
         'photo_path': photoPath,
+        'biometric_enabled': biometricEnabled ? 1 : 0,
+        'access_pin': accessPin,
       };
 
   factory ShooterProfile.fromMap(Map<String, dynamic> map) => ShooterProfile(
@@ -45,6 +51,8 @@ class ShooterProfile {
         phone: map['phone'] as String? ?? '',
         gender: map['gender'] as String? ?? 'Masculino',
         photoPath: map['photo_path'] as String? ?? '',
+        biometricEnabled: (map['biometric_enabled'] as int? ?? 1) == 1,
+        accessPin: map['access_pin'] as String? ?? '',
       );
 }
 

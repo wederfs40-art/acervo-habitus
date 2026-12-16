@@ -24,8 +24,10 @@ class _EditarPerfilPageState extends State<EditarPerfilPage> {
   late final TextEditingController _crCtrl;
   late final TextEditingController _birthCtrl;
   late final TextEditingController _phoneCtrl;
+  late final TextEditingController _pinCtrl;
   late String _gender;
   late String _photoPath;
+  late bool _biometricEnabled;
   bool _saving = false;
 
   @override
@@ -38,8 +40,10 @@ class _EditarPerfilPageState extends State<EditarPerfilPage> {
     _crCtrl = TextEditingController(text: p?.crNumber ?? '');
     _birthCtrl = TextEditingController(text: p?.birthDate ?? '');
     _phoneCtrl = TextEditingController(text: p?.phone ?? '');
+    _pinCtrl = TextEditingController(text: p?.accessPin ?? '');
     _gender = p?.gender ?? 'Masculino';
     _photoPath = p?.photoPath ?? '';
+    _biometricEnabled = p?.biometricEnabled ?? true;
   }
 
   Future<void> _pickPhoto(ImageSource source) async {
@@ -125,6 +129,8 @@ class _EditarPerfilPageState extends State<EditarPerfilPage> {
         phone: _phoneCtrl.text.trim(),
         gender: _gender,
         photoPath: _photoPath,
+        biometricEnabled: _biometricEnabled,
+        accessPin: _pinCtrl.text.trim(),
       ),
     );
     if (!mounted) return;
@@ -253,6 +259,25 @@ class _EditarPerfilPageState extends State<EditarPerfilPage> {
             ],
             selected: {_gender},
             onSelectionChanged: (s) => setState(() => _gender = s.first),
+          ),
+          const SizedBox(height: 16),
+          SwitchListTile(
+            contentPadding: EdgeInsets.zero,
+            title: const Text('Ativar bloqueio por biometria/padrão'),
+            subtitle: const Text(
+              'Exige digital, rosto ou padrão do celular ao abrir o app.',
+            ),
+            value: _biometricEnabled,
+            onChanged: (v) => setState(() => _biometricEnabled = v),
+          ),
+          const SizedBox(height: 8),
+          TextField(
+            controller: _pinCtrl,
+            obscureText: true,
+            decoration: const InputDecoration(
+              labelText: 'Senha / PIN de acesso local (opcional)',
+              border: OutlineInputBorder(),
+            ),
           ),
           const SizedBox(height: 24),
           FilledButton.icon(

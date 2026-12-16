@@ -229,9 +229,20 @@ class _DocumentosPageState extends State<DocumentosPage> {
                           ))
                       .toList(),
                   onChanged: (w) {
-                    if (w != null && titleCtrl.text.trim().isEmpty) {
+                    if (w != null) {
                       setModalState(() {
-                        titleCtrl.text = '$type ${w.displayName}';
+                        if (titleCtrl.text.trim().isEmpty) {
+                          titleCtrl.text = '$type ${w.displayName}';
+                        }
+                        if (w.sigmaSinarm.isNotEmpty) {
+                          numberCtrl.text = w.sigmaSinarm;
+                        }
+                        final info = <String>[];
+                        if (w.serialNumber.isNotEmpty) {
+                          info.add('Série: ${w.serialNumber}');
+                        }
+                        info.add('Calibre: ${w.caliber}');
+                        notesCtrl.text = info.join(' • ');
                       });
                     }
                   },
