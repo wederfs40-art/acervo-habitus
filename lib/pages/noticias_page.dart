@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../services/rss_feed_service.dart';
 import '../theme/app_theme.dart';
 
 class NewsItem {
@@ -24,8 +25,7 @@ const List<NewsItem> kShootingNews = [
         'Saiba como escolher e ajustar abafadores eletrônicos e de concha.',
     body:
         'A exposição repetida a disparos sem vedação adequada causa perda auditiva irreversível. '
-        'Verifique sempre a atenuação (NRR), evite hastes de óculos que abram frestas na almofada '
-        'e combine protetor intra-auricular com abafador de concha em estandes fechados.',
+        'Verifique sempre a atenuação (NRR) e use proteção adequada.',
   ),
   NewsItem(
     category: 'LEGISLAÇÃO & TRANSPORTE',
@@ -34,21 +34,11 @@ const List<NewsItem> kShootingNews = [
         'Confira os documentos exigidos antes de sair para treinar ou competir.',
     body:
         'Para o transporte regular do equipamento até o clube ou competição, mantenha sempre '
-        'o CR válido, o CRAF de cada arma e a respectiva Guia de Tráfego dentro da validade, '
-        'além de documento oficial com foto.',
-  ),
-  NewsItem(
-    category: 'MANUTENÇÃO',
-    title: 'Cuidados pós-treino para preservar seu acervo',
-    summary:
-        'Rotina rápida de limpeza de cano, ferrolho e lubrificação correta.',
-    body:
-        'Após cada sessão de habitualidade, remova resíduos de pólvora do cano e rampa de alimentação, '
-        'aplique solvente adequado e finalize com uma fina camada de óleo protetivo nas guias.',
+        'o CR válido, o CRAF de cada arma e a respectiva Guia de Tráfego dentro da validade.',
   ),
 ];
 
-class NoticiasPage extends StatelessWidget {
+class NoticiasPage extends StatefulWidget {
   const NoticiasPage({super.key});
 
   static void showArticle(BuildContext context, NewsItem item) {
@@ -85,6 +75,47 @@ class NoticiasPage extends StatelessWidget {
   }
 
   @override
+  State<NoticiasPage> createState() => _NoticiasPageState();
+}
+
+class _NoticiasPageState extends State<NoticiasPage> {
+  List<NewsItem> _items = kShootingNews;
+  bool _loading = true;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadRss();
+  }
+
+  Future<void> _loadRss() async {
+    setState(() => _loading = true);
+    try {
+      final entries = await RssFeedService.fetchGoogleNewsRss(
+        'tiro esportivo CAC CBTP IPSC',
+      );
+      if (entries.isNotEmpty && mounted) {
+        setState(() {
+          _items = entries
+              .map(
+                (e) => NewsItem(
+                  category: e.source.toUpperCase(),
+                  title: e.title,
+                  summary: e.pubDate,
+                  body: '${e.title}\n\nFonte: ${e.source}\nLink: ${e.link}',
+                ),
+              )
+              .toList();
+        });
+      }
+    } catch (_) {
+      // Fallback para artigos locais offline
+    } finally {
+      if (mounted) setState(() => _loading = false);
+    }
+  }
+
+  @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
@@ -92,30 +123,43 @@ class NoticiasPage extends StatelessWidget {
           'Notícias do Tiro Esportivo',
           style: TextStyle(fontWeight: FontWeight.w700),
         ),
+        actions: [
+          IconButton(
+            tooltip: 'Atualizar RSS',
+            icon: const Icon(Icons.refresh_rounded),
+            onPressed: _loadRss,
+          ),
+        ],
       ),
-      body: ListView.builder(
-        padding: const EdgeInsets.all(16),
-        itemCount: kShootingNews.length,
-        itemBuilder: (context, i) {
-          final item = kShootingNews[i];
-          return Card(
-            margin: const EdgeInsets.only(bottom: 12),
-            child: ListTile(
-              leading: const CircleAvatar(
-                backgroundColor: Color(0x22D4AF37),
-                child: Icon(Icons.article_rounded, color: AppTheme.amberGold),
+      body: _loading
+          ? const Center(child: CircularProgressIndicator())
+          : RefreshIndicator(
+              onRefresh: _loadRss,
+              child: ListView.builder(
+                padding: const EdgeInsets.all(16),
+                itemCount: _items.length,
+                itemBuilder: (context, i) {
+                  final item = _items[i];
+                  return Card(
+                    margin: const EdgeInsets.only(bottom: 12),
+                    child: ListTile(
+                      leading: const CircleAvatar(
+                        backgroundColor: Color(0x22D4AF37),
+                        child: Icon(Icons.article_rounded,
+                            color: AppTheme.amberGold),
+                      ),
+                      title: Text(
+                        item.title,
+                        style: const TextStyle(fontWeight: FontWeight.w700),
+                      ),
+                      subtitle: Text('${item.category}\n${item.summary}'),
+                      isThreeLine: true,
+                      onTap: () => NoticiasPage.showArticle(context, item),
+                    ),
+                  );
+                },
               ),
-              title: Text(
-                item.title,
-                style: const TextStyle(fontWeight: FontWeight.w700),
-              ),
-              subtitle: Text('${item.category}\n${item.summary}'),
-              isThreeLine: true,
-              onTap: () => showArticle(context, item),
             ),
-          );
-        },
-      ),
     );
   }
 }
