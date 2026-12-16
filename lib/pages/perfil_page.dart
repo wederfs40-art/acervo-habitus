@@ -437,6 +437,29 @@ class _PerfilPageState extends State<PerfilPage> {
                       ),
                       const Divider(height: 1),
                       ListTile(
+                        leading: const Icon(Icons.gradient_rounded),
+                        title: const Text('Cor de Fundo (Degradê)'),
+                        trailing: DropdownButton<AppBackgroundPreset>(
+                          value: ThemeController.background.value,
+                          underline: const SizedBox.shrink(),
+                          items: AppBackgroundPreset.values
+                              .map(
+                                (p) => DropdownMenuItem(
+                                  value: p,
+                                  child: Text(p.label,
+                                      style: const TextStyle(fontSize: 13)),
+                                ),
+                              )
+                              .toList(),
+                          onChanged: (p) {
+                            if (p != null) {
+                              setState(() => ThemeController.setBackground(p));
+                            }
+                          },
+                        ),
+                      ),
+                      const Divider(height: 1),
+                      ListTile(
                         leading: const Icon(Icons.info_outline_rounded),
                         title: const Text('Sobre o Aplicativo'),
                         trailing: const Icon(Icons.chevron_right_rounded),

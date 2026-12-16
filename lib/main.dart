@@ -26,13 +26,34 @@ class AcervoHabitusApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return ValueListenableBuilder<ThemeMode>(
       valueListenable: ThemeController.mode,
-      builder: (context, mode, _) => MaterialApp(
-        title: 'Acervo & Habitus',
-        debugShowCheckedModeBanner: false,
-        theme: AppTheme.light(),
-        darkTheme: AppTheme.dark(),
-        themeMode: mode,
-        home: const AuthGatePage(child: _RootGate()),
+      builder: (context, mode, _) => ValueListenableBuilder<AppBackgroundPreset>(
+        valueListenable: ThemeController.background,
+        builder: (context, bgPreset, _) {
+          final grad = ThemeController.currentGradient();
+          return MaterialApp(
+            title: 'Acervo & Habitus',
+            debugShowCheckedModeBanner: false,
+            theme: AppTheme.light().copyWith(
+              scaffoldBackgroundColor:
+                  grad != null ? Colors.transparent : null,
+            ),
+            darkTheme: AppTheme.dark().copyWith(
+              scaffoldBackgroundColor:
+                  grad != null ? Colors.transparent : null,
+            ),
+            themeMode: mode,
+            builder: (context, child) {
+              if (grad == null || child == null) {
+                return child ?? const SizedBox.shrink();
+              }
+              return DecoratedBox(
+                decoration: BoxDecoration(gradient: grad),
+                child: child,
+              );
+            },
+            home: const AuthGatePage(child: _RootGate()),
+          );
+        },
       ),
     );
   }
