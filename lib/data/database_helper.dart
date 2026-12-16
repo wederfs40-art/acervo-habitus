@@ -266,7 +266,9 @@ class DatabaseHelper {
 
   Future<int> deleteClub(int id) async {
     final db = await database;
-    return db.delete('clubs', where: 'id = ?', whereArgs: [id]);
+    final res = await db.delete('clubs', where: 'id = ?', whereArgs: [id]);
+    _notify();
+    return res;
   }
 
   // --- Weapons ---
@@ -295,7 +297,9 @@ class DatabaseHelper {
 
   Future<int> deleteWeapon(int id) async {
     final db = await database;
-    return db.delete('weapons', where: 'id = ?', whereArgs: [id]);
+    final res = await db.delete('weapons', where: 'id = ?', whereArgs: [id]);
+    _notify();
+    return res;
   }
 
   // --- Documents ---
@@ -314,7 +318,9 @@ class DatabaseHelper {
 
   Future<int> deleteDocument(int id) async {
     final db = await database;
-    return db.delete('documents', where: 'id = ?', whereArgs: [id]);
+    final res = await db.delete('documents', where: 'id = ?', whereArgs: [id]);
+    _notify();
+    return res;
   }
 
   // --- Habitualities ---
@@ -333,7 +339,10 @@ class DatabaseHelper {
 
   Future<int> deleteHabituality(int id) async {
     final db = await database;
-    return db.delete('habitualities', where: 'id = ?', whereArgs: [id]);
+    final res =
+        await db.delete('habitualities', where: 'id = ?', whereArgs: [id]);
+    _notify();
+    return res;
   }
 }
 

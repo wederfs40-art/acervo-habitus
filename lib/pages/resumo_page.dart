@@ -11,6 +11,7 @@ import 'backup_relatorios_page.dart';
 import 'clubes_page.dart';
 import 'estatisticas_page.dart';
 import 'financeiro_page.dart';
+import 'municoes_page.dart';
 import 'noticias_page.dart';
 import 'portal_pf_page.dart';
 import 'provas_page.dart';
@@ -180,6 +181,15 @@ class _ResumoPageState extends State<ResumoPage> {
                             context,
                             MaterialPageRoute(
                                 builder: (_) => const TorneiosPage()),
+                          ),
+                        ),
+                        _QuickCircle(
+                          icon: Icons.inventory_2_rounded,
+                          label: 'Munições',
+                          onTap: () => Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                                builder: (_) => const MunicoesPage()),
                           ),
                         ),
                         _QuickCircle(

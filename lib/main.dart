@@ -15,6 +15,7 @@ import 'theme/theme_controller.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await initializeDateFormatting('pt_BR');
+  await ThemeController.init();
   runApp(const AcervoHabitusApp());
 }
 
