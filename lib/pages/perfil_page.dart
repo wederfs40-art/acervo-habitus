@@ -9,12 +9,15 @@ import '../theme/theme_controller.dart';
 import 'backup_relatorios_page.dart';
 import 'carteirinha_page.dart';
 import 'clubes_page.dart';
+import 'despachante_page.dart';
 import 'editar_perfil_page.dart';
 import 'estande_game_page.dart';
 import 'estatisticas_page.dart';
+import 'financeiro_page.dart';
 import 'gestao_nivel_page.dart';
 import 'municoes_page.dart';
 import 'portal_pf_page.dart';
+import 'provas_noticias_page.dart';
 import 'sobre_page.dart';
 import 'torneios_page.dart';
 
@@ -270,6 +273,42 @@ class _PerfilPageState extends State<PerfilPage> {
                           context,
                           MaterialPageRoute(
                             builder: (_) => const EstandeGamePage(),
+                          ),
+                        ),
+                      ),
+                      const Divider(height: 1),
+                      ListTile(
+                        leading: const Icon(Icons.newspaper_rounded),
+                        title: const Text('Provas & Notícias'),
+                        trailing: const Icon(Icons.chevron_right_rounded),
+                        onTap: () => Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (_) => const ProvasNoticiasPage(),
+                          ),
+                        ),
+                      ),
+                      const Divider(height: 1),
+                      ListTile(
+                        leading: const Icon(Icons.receipt_long_rounded),
+                        title: const Text('Financeiro / Comanda do Clube'),
+                        trailing: const Icon(Icons.chevron_right_rounded),
+                        onTap: () => Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (_) => const FinanceiroPage(),
+                          ),
+                        ),
+                      ),
+                      const Divider(height: 1),
+                      ListTile(
+                        leading: const Icon(Icons.assignment_ind_rounded),
+                        title: const Text('Solicitações de Despachante'),
+                        trailing: const Icon(Icons.chevron_right_rounded),
+                        onTap: () => Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (_) => const DespachantePage(),
                           ),
                         ),
                       ),

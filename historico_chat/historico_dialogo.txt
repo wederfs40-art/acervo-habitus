@@ -46,3 +46,4 @@ Repositório: https://github.com/wederfs40-art/acervo-habitus
 - Estande Virtual (Jogo em 1ª Pessoa) com alvos móveis, pontuação por precisão e botão Sair.
 - Torneios & Campeonatos com média de aproveitamento, tendência de melhoria e projeção.
 - Controle de Munições (Compra/Entrada, Uso/Saída e estoque por calibre) no SQLite v7.
+- Provas & Notícias (`provas_noticias_page.dart`), Financeiro / Comanda do Clube (`financeiro_page.dart`) e Solicitações de Despachante (`despachante_page.dart`) integrados ao Perfil.
