@@ -147,10 +147,15 @@ class _AuthGatePageState extends State<AuthGatePage> {
               mainAxisAlignment: MainAxisAlignment.center,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                const Icon(
-                  Icons.lock_rounded,
-                  size: 56,
-                  color: AppTheme.amberGold,
+                Center(
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(24),
+                    child: Image.asset(
+                      'assets/images/auth_welcome_mascot.jpg',
+                      height: 170,
+                      fit: BoxFit.contain,
+                    ),
+                  ),
                 ),
                 const SizedBox(height: 16),
                 const Text(
