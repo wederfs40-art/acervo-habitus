@@ -110,31 +110,34 @@ class _TreinosPageState extends State<TreinosPage> {
                       ),
                 ),
                 const SizedBox(height: 14),
-                if (_clubs.isNotEmpty) ...[
-                  DropdownButtonFormField<ClubEntity>(
-                    decoration: const InputDecoration(
-                      labelText: 'Selecionar Clube Cadastrado',
-                      border: OutlineInputBorder(),
-                    ),
-                    items: _clubs
-                        .map((c) => DropdownMenuItem(
-                              value: c,
-                              child: Text(c.name),
-                            ))
-                        .toList(),
-                    onChanged: (c) {
-                      if (c != null) {
-                        setModalState(() {
-                          clubCtrl.text = c.name;
-                          if (c.cityState.isNotEmpty) {
-                            locationCtrl.text = c.cityState;
-                          }
-                        });
-                      }
-                    },
+                DropdownButtonFormField<ClubEntity>(
+                  decoration: const InputDecoration(
+                    labelText: 'Selecionar Clube Cadastrado',
+                    border: OutlineInputBorder(),
                   ),
-                  const SizedBox(height: 10),
-                ],
+                  hint: Text(
+                    _clubs.isEmpty
+                        ? 'Nenhum clube cadastrado (preencha abaixo)'
+                        : 'Escolha um clube',
+                  ),
+                  items: _clubs
+                      .map((c) => DropdownMenuItem(
+                            value: c,
+                            child: Text(c.name),
+                          ))
+                      .toList(),
+                  onChanged: (c) {
+                    if (c != null) {
+                      setModalState(() {
+                        clubCtrl.text = c.name;
+                        if (c.cityState.isNotEmpty) {
+                          locationCtrl.text = c.cityState;
+                        }
+                      });
+                    }
+                  },
+                ),
+                const SizedBox(height: 10),
                 TextField(
                   controller: clubCtrl,
                   decoration: const InputDecoration(
@@ -152,31 +155,34 @@ class _TreinosPageState extends State<TreinosPage> {
                   ),
                 ),
                 const SizedBox(height: 10),
-                if (_weapons.isNotEmpty) ...[
-                  DropdownButtonFormField<Weapon>(
-                    decoration: const InputDecoration(
-                      labelText: 'Selecionar Arma do Acervo',
-                      border: OutlineInputBorder(),
-                    ),
-                    items: _weapons
-                        .map((w) => DropdownMenuItem(
-                              value: w,
-                              child: Text('${w.displayName} (${w.caliber})'),
-                            ))
-                        .toList(),
-                    onChanged: (w) {
-                      if (w != null) {
-                        setModalState(() {
-                          selectedWeaponId = w.id;
-                          weaponCtrl.text = w.displayName;
-                          caliberCtrl.text = w.caliber;
-                          isClubWeapon = w.isClubWeapon;
-                        });
-                      }
-                    },
+                DropdownButtonFormField<Weapon>(
+                  decoration: const InputDecoration(
+                    labelText: 'Selecionar Arma do Acervo',
+                    border: OutlineInputBorder(),
                   ),
-                  const SizedBox(height: 10),
-                ],
+                  hint: Text(
+                    _weapons.isEmpty
+                        ? 'Nenhuma arma no acervo (preencha abaixo)'
+                        : 'Escolha uma arma',
+                  ),
+                  items: _weapons
+                      .map((w) => DropdownMenuItem(
+                            value: w,
+                            child: Text('${w.displayName} (${w.caliber})'),
+                          ))
+                      .toList(),
+                  onChanged: (w) {
+                    if (w != null) {
+                      setModalState(() {
+                        selectedWeaponId = w.id;
+                        weaponCtrl.text = w.displayName;
+                        caliberCtrl.text = w.caliber;
+                        isClubWeapon = w.isClubWeapon;
+                      });
+                    }
+                  },
+                ),
+                const SizedBox(height: 10),
                 TextField(
                   controller: weaponCtrl,
                   decoration: const InputDecoration(

@@ -22,6 +22,7 @@ class DocumentosPage extends StatefulWidget {
 class _DocumentosPageState extends State<DocumentosPage> {
   final _db = DatabaseHelper.instance;
   List<ShooterDocument> _docs = [];
+  List<Weapon> _weapons = [];
   bool _loading = true;
 
   @override
@@ -33,9 +34,11 @@ class _DocumentosPageState extends State<DocumentosPage> {
   Future<void> _load() async {
     setState(() => _loading = true);
     final items = await _db.getDocuments();
+    final weapons = await _db.getWeapons();
     if (!mounted) return;
     setState(() {
       _docs = items;
+      _weapons = weapons;
       _loading = false;
     });
   }
@@ -207,6 +210,31 @@ class _DocumentosPageState extends State<DocumentosPage> {
                     DropdownMenuItem(value: 'Outro', child: Text('Outro')),
                   ],
                   onChanged: (v) => setModalState(() => type = v ?? 'CR'),
+                ),
+                const SizedBox(height: 10),
+                DropdownButtonFormField<Weapon>(
+                  decoration: const InputDecoration(
+                    labelText: 'Vincular à Arma do Acervo (opcional)',
+                    border: OutlineInputBorder(),
+                  ),
+                  hint: Text(
+                    _weapons.isEmpty
+                        ? 'Nenhuma arma cadastrada no acervo'
+                        : 'Selecione uma arma',
+                  ),
+                  items: _weapons
+                      .map((w) => DropdownMenuItem(
+                            value: w,
+                            child: Text('${w.displayName} (${w.caliber})'),
+                          ))
+                      .toList(),
+                  onChanged: (w) {
+                    if (w != null && titleCtrl.text.trim().isEmpty) {
+                      setModalState(() {
+                        titleCtrl.text = '$type ${w.displayName}';
+                      });
+                    }
+                  },
                 ),
                 const SizedBox(height: 10),
                 TextField(
