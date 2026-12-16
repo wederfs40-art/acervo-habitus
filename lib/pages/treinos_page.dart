@@ -50,6 +50,16 @@ class _TreinosPageState extends State<TreinosPage> {
   }
 
   Future<void> _showAddModal() async {
+    final clubs = await _db.getClubs();
+    final weapons = await _db.getWeapons();
+    final profile = await _db.getProfile();
+    if (!mounted) return;
+    setState(() {
+      _clubs = clubs;
+      _weapons = weapons;
+      _profile = profile;
+    });
+
     final clubCtrl = TextEditingController();
     final locationCtrl = TextEditingController();
     final weaponCtrl = TextEditingController();
