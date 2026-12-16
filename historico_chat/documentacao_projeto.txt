@@ -39,3 +39,10 @@ Tabelas:
 - `flutter analyze`: 0 erros
 - `flutter test`: `All tests passed!`
 - `flutter build apk --release` -> `build/app/outputs/flutter-apk/app-release.apk`
+
+7. MÓDULOS COMPLEMENTARES E CONTROLE
+- `lib/config/feature_flags.dart`: `proPaywallEnabled = false`, `shootingHouseEnabled = false`.
+- `lib/services/shooting_house_service.dart`: estrutura comentada para futura integração oficial.
+- `lib/theme/theme_controller.dart`: alternância dinâmica entre Sistema, Claro e Escuro.
+- `lib/pages/carteirinha_page.dart`, `lib/pages/gestao_nivel_page.dart`, `lib/pages/sobre_page.dart`, `lib/pages/paywall_pro_page.dart`.
+- `lib/services/notification_service.dart`: agendamento local de alertas de vencimento.

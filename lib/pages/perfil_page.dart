@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import '../data/database_helper.dart';
 import '../models/models.dart';
 import '../theme/app_theme.dart';
+import '../theme/theme_controller.dart';
 import 'backup_relatorios_page.dart';
 import 'carteirinha_page.dart';
 import 'clubes_page.dart';
@@ -12,6 +13,7 @@ import 'editar_perfil_page.dart';
 import 'estatisticas_page.dart';
 import 'gestao_nivel_page.dart';
 import 'portal_pf_page.dart';
+import 'sobre_page.dart';
 
 class PerfilPage extends StatefulWidget {
   const PerfilPage({super.key});
@@ -265,6 +267,46 @@ class _PerfilPageState extends State<PerfilPage> {
                           context,
                           MaterialPageRoute(
                             builder: (_) => const BackupRelatoriosPage(),
+                          ),
+                        ),
+                      ),
+                      const Divider(height: 1),
+                      ListTile(
+                        leading: const Icon(Icons.palette_rounded),
+                        title: const Text('Tema do Aplicativo'),
+                        trailing: DropdownButton<ThemeMode>(
+                          value: ThemeController.mode.value,
+                          underline: const SizedBox.shrink(),
+                          items: const [
+                            DropdownMenuItem(
+                              value: ThemeMode.system,
+                              child: Text('Sistema'),
+                            ),
+                            DropdownMenuItem(
+                              value: ThemeMode.light,
+                              child: Text('Claro'),
+                            ),
+                            DropdownMenuItem(
+                              value: ThemeMode.dark,
+                              child: Text('Escuro'),
+                            ),
+                          ],
+                          onChanged: (m) {
+                            if (m != null) {
+                              setState(() => ThemeController.setMode(m));
+                            }
+                          },
+                        ),
+                      ),
+                      const Divider(height: 1),
+                      ListTile(
+                        leading: const Icon(Icons.info_outline_rounded),
+                        title: const Text('Sobre o Aplicativo'),
+                        trailing: const Icon(Icons.chevron_right_rounded),
+                        onTap: () => Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (_) => const SobrePage(),
                           ),
                         ),
                       ),

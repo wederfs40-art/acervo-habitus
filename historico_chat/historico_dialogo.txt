@@ -33,3 +33,11 @@ Repositório: https://github.com/wederfs40-art/acervo-habitus
 6. ARQUITETURA SERVIDOR DO APP ORIGINAL
 - Confirmação de que o app original utiliza backend online (`https://api.myshooting.app/v1`), provedores de API (`HabitualityApiProvider`) e painel CMS (`cmsClub`) para sincronização, clubes, assinaturas PRO e integração Shooting House.
 - O Acervo & Habitus mantém arquitetura 100% offline-first em SQLite com backup/restauração em `.zip`.
+
+7. RECURSOS FINAIS IMPLEMENTADOS (16/12/2026)
+- Autenticação biométrica/padrão configurável + login local com "Lembrar usuário" + mascotes 3D femininas CTREC (boas-vindas e falha na autenticação).
+- Mapa interativo OpenStreetMap (GPS) no cadastro de Clubes.
+- Campos separados para SIGMA da Arma e CR do Atirador na Habitualidade.
+- Notificações locais agendadas de vencimento (30/15/7 dias).
+- Carteirinha Digital do Atirador, Gestão de Nível por Calibre e Exportação de Habitualidade em PDF.
+- Seletor de Temas (Sistema / Claro / Escuro), tela Sobre, Paywall PRO (desativado por padrão) e serviço Shooting House estruturado/comentado para uso futuro.
