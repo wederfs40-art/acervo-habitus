@@ -5,6 +5,9 @@ import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:intl/intl.dart';
+import 'package:open_filex/open_filex.dart';
+import 'package:path_provider/path_provider.dart';
+import 'package:syncfusion_flutter_pdf/pdf.dart';
 
 import '../data/database_helper.dart';
 import '../models/models.dart';
@@ -94,6 +97,59 @@ class _BackupRelatoriosPageState extends State<BackupRelatoriosPage> {
           ),
         ),
       );
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  Future<void> _exportHabitualityPdf() async {
+    setState(() => _busy = true);
+    try {
+      final profile = await _db.getProfile();
+      final habs = await _db.getHabitualities();
+      final doc = PdfDocument();
+      final page = doc.pages.add();
+      final fontTitle = PdfStandardFont(PdfFontFamily.helvetica, 16,
+          style: PdfFontStyle.bold);
+      final fontBody = PdfStandardFont(PdfFontFamily.helvetica, 10);
+
+      double y = 10;
+      page.graphics.drawString(
+        'Relatório de Habitualidade - Acervo & Habitus',
+        fontTitle,
+        bounds: Rect.fromLTWH(0, y, 500, 24),
+      );
+      y += 28;
+      if (profile != null) {
+        page.graphics.drawString(
+          'Atirador: ${profile.fullName} | CPF: ${profile.cpf} | CR: ${profile.crNumber}',
+          fontBody,
+          bounds: Rect.fromLTWH(0, y, 500, 18),
+        );
+        y += 22;
+      }
+
+      for (final h in habs) {
+        if (y > 740) break;
+        final date = DateFormat('dd/MM/yyyy HH:mm').format(h.dateTime);
+        page.graphics.drawString(
+          '$date | ${h.modality} | ${h.clubName} | ${h.weaponName} (${h.caliber}) | ${h.ammoCount} disp.',
+          fontBody,
+          bounds: Rect.fromLTWH(0, y, 510, 16),
+        );
+        y += 16;
+      }
+
+      final bytes = await doc.save();
+      doc.dispose();
+      final dir = await getApplicationDocumentsDirectory();
+      final stamp = DateFormat('yyyyMMdd_HHmmss').format(DateTime.now());
+      final file = File('${dir.path}/habitualidades_$stamp.pdf');
+      await file.writeAsBytes(bytes, flush: true);
+
+      if (!mounted) return;
+      setState(() => _lastExportPath = file.path);
+      await OpenFilex.open(file.path);
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -267,6 +323,17 @@ class _BackupRelatoriosPageState extends State<BackupRelatoriosPage> {
                 'Gera planilha compatível com Excel/Google Sheets.',
               ),
               onTap: _busy ? null : _exportHabitualityCsv,
+            ),
+          ),
+          const SizedBox(height: 10),
+          Card(
+            child: ListTile(
+              leading: const Icon(Icons.picture_as_pdf_rounded),
+              title: const Text('Exportar Relatório de Habitualidade (PDF)'),
+              subtitle: const Text(
+                'Gera PDF formatado pronto para impressão ou envio.',
+              ),
+              onTap: _busy ? null : _exportHabitualityPdf,
             ),
           ),
           if (_lastExportPath != null) ...[

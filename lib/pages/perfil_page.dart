@@ -6,9 +6,11 @@ import '../data/database_helper.dart';
 import '../models/models.dart';
 import '../theme/app_theme.dart';
 import 'backup_relatorios_page.dart';
+import 'carteirinha_page.dart';
 import 'clubes_page.dart';
 import 'editar_perfil_page.dart';
 import 'estatisticas_page.dart';
+import 'gestao_nivel_page.dart';
 import 'portal_pf_page.dart';
 
 class PerfilPage extends StatefulWidget {
@@ -207,6 +209,30 @@ class _PerfilPageState extends State<PerfilPage> {
                 Card(
                   child: Column(
                     children: [
+                      ListTile(
+                        leading: const Icon(Icons.badge_rounded),
+                        title: const Text('Carteirinha do Atirador'),
+                        trailing: const Icon(Icons.chevron_right_rounded),
+                        onTap: () => Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (_) => const CarteirinhaPage(),
+                          ),
+                        ),
+                      ),
+                      const Divider(height: 1),
+                      ListTile(
+                        leading: const Icon(Icons.military_tech_rounded),
+                        title: const Text('Gestão de Nível por Calibre'),
+                        trailing: const Icon(Icons.chevron_right_rounded),
+                        onTap: () => Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (_) => const GestaoNivelPage(),
+                          ),
+                        ),
+                      ),
+                      const Divider(height: 1),
                       ListTile(
                         leading: const Icon(Icons.location_on_rounded),
                         title: const Text('Clubes e Entidades'),

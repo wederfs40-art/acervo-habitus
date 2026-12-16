@@ -10,6 +10,7 @@ import 'package:path/path.dart' as p;
 import '../data/database_helper.dart';
 import '../models/models.dart';
 import '../services/document_parser_service.dart';
+import '../services/notification_service.dart';
 import '../theme/app_theme.dart';
 
 class DocumentosPage extends StatefulWidget {
@@ -296,17 +297,17 @@ class _DocumentosPageState extends State<DocumentosPage> {
                 FilledButton.icon(
                   onPressed: () async {
                     if (titleCtrl.text.trim().isEmpty) return;
-                    await _db.insertDocument(
-                      ShooterDocument(
-                        title: titleCtrl.text.trim(),
-                        type: type,
-                        number: numberCtrl.text.trim(),
-                        issueDate: DateTime.now(),
-                        expirationDate: expirationDate,
-                        notes: notesCtrl.text.trim(),
-                        pdfPath: anexoPath,
-                      ),
+                    final doc = ShooterDocument(
+                      title: titleCtrl.text.trim(),
+                      type: type,
+                      number: numberCtrl.text.trim(),
+                      issueDate: DateTime.now(),
+                      expirationDate: expirationDate,
+                      notes: notesCtrl.text.trim(),
+                      pdfPath: anexoPath,
                     );
+                    await _db.insertDocument(doc);
+                    await NotificationService.scheduleDocumentAlerts(doc);
                     if (ctx.mounted) Navigator.pop(ctx, true);
                   },
                   icon: const Icon(Icons.save_rounded),
