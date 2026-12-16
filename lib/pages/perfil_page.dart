@@ -14,6 +14,7 @@ import 'editar_perfil_page.dart';
 import 'estande_game_page.dart';
 import 'estatisticas_page.dart';
 import 'financeiro_page.dart';
+import 'fps_arena_game_page.dart';
 import 'gestao_nivel_page.dart';
 import 'municoes_page.dart';
 import 'noticias_page.dart';
@@ -268,14 +269,52 @@ class _PerfilPageState extends State<PerfilPage> {
                       const Divider(height: 1),
                       ListTile(
                         leading: const Icon(Icons.sports_esports_rounded),
-                        title: const Text('Estande Virtual (Jogo 1ª Pessoa)'),
+                        title: const Text('Estande Virtual (Jogos 1ª Pessoa)'),
                         trailing: const Icon(Icons.chevron_right_rounded),
-                        onTap: () => Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (_) => const EstandeGamePage(),
-                          ),
-                        ),
+                        onTap: () {
+                          showModalBottomSheet<void>(
+                            context: context,
+                            builder: (ctx) => SafeArea(
+                              child: Column(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  ListTile(
+                                    leading: const Icon(
+                                        Icons.track_changes_rounded),
+                                    title: const Text(
+                                        'Jogo 1: Estande Clássico (Alvos)'),
+                                    onTap: () {
+                                      Navigator.pop(ctx);
+                                      Navigator.push(
+                                        context,
+                                        MaterialPageRoute(
+                                          builder: (_) =>
+                                              const EstandeGamePage(),
+                                        ),
+                                      );
+                                    },
+                                  ),
+                                  ListTile(
+                                    leading:
+                                        const Icon(Icons.gps_fixed_rounded),
+                                    title: const Text(
+                                        'Jogo 2: Arena Tática FPS (Duke/CS)'),
+                                    onTap: () {
+                                      Navigator.pop(ctx);
+                                      Navigator.push(
+                                        context,
+                                        MaterialPageRoute(
+                                          builder: (_) =>
+                                              const FpsArenaGamePage(),
+                                        ),
+                                      );
+                                    },
+                                  ),
+                                ],
+                              ),
+                            ),
+                          );
+                        },
                       ),
                       const Divider(height: 1),
                       ListTile(
